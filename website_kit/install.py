@@ -63,8 +63,8 @@ def heal() -> None:
 
 
 def after_app_install(app_name=None) -> None:
-	"""Hook `after_app_install`: Builder installed after the kit brings the pages in."""
-	if app_name == "builder":
+	"""Hook `after_app_install`: Builder installed after the kit brings the pages in; so does foss_booking (its online booking page)."""
+	if app_name in ("builder", "foss_booking"):
 		write_pages()
 
 

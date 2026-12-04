@@ -18,7 +18,7 @@ def _log_once(title) -> None:
 		frappe.log_error(title=title)
 
 
-def _valid_path(path) -> bool:
+def valid_path(path) -> bool:
 	"""A same-site path: one leading slash (not `//host`), no backslash, no query or anchor (the kit adds `?lang=`)."""
 	return (
 		isinstance(path, str)
@@ -45,6 +45,6 @@ def contributions(lang) -> list[dict]:
 		if not isinstance(item, dict):
 			continue
 		label, path = item.get("label"), item.get("path")
-		if isinstance(label, str) and label.strip() and _valid_path(path):
+		if isinstance(label, str) and label.strip() and valid_path(path):
 			found.append(item)
 	return found

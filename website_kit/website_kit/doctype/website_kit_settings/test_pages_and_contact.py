@@ -32,13 +32,16 @@ V15_ONLY = unittest.skipIf(
 )
 
 
-def fetch(path, method="GET", headers=None, data=None, host=None):
-	"""One request through the real Frappe application; the connection of the test is rebuilt afterwards (the app destroys it)."""
+def fetch(path, method="GET", headers=None, data=None, host=None, clear=True):
+	"""One request through the real Frappe application; the connection of the test is rebuilt afterwards (the app destroys it).
+
+	The website cache is cleared first unless `clear` is false (a test of the cache itself)."""
 	site, sites_path = frappe.local.site, frappe.local.sites_path
 	frappe.db.commit()
 	from frappe.website.utils import clear_website_cache
 
-	clear_website_cache()
+	if clear:
+		clear_website_cache()
 	try:
 		client = Client(frappe.app.application, Response)
 		# the site is named by a header, so that the Host header can be any name the test wants to try
@@ -772,3 +775,105 @@ class TestCatalogueStrip(KitTestCase):
 		self.assertNotIn(">49<", html)
 		self.assertNotIn("{{ 7*7 }}", html)
 		self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt; A &amp; &quot;B&quot; &#123;&#123; 7*7 &#125;&#125;", html)
+
+
+BOOKING_PARTNER = "website_kit.website_kit.doctype.website_kit_settings.test_pages_and_contact.booking_partner"
+BOOKING = {"on": False}
+
+
+def booking_partner(lang):
+	"""A stand-in for the hook function of foss_booking: nothing while booking is off, else the entry of its pages."""
+	if not BOOKING["on"]:
+		return None
+	return {"label": "Online booking", "path": "/book", "indexable": False, "embed": "/book/embed.js"}
+
+
+class TestBookingPage(KitTestCase):
+	"""The online booking page of a site that has foss_booking (a stand-in: no foss_booking app is needed, only its hook)."""
+
+	def setUp(self):
+		super().setUp()
+		BOOKING["on"] = False
+		real = frappe.get_hooks
+		self.patches = [
+			mock.patch.object(sync, "booking_installed", lambda: True),
+			mock.patch(
+				"frappe.get_hooks",
+				lambda hook=None, *a, **k: [BOOKING_PARTNER] if hook == "website_kit_partners" else real(hook, *a, **k),
+			),
+		]
+		for patch in self.patches:
+			patch.start()
+		sync.sync()
+		frappe.db.commit()
+
+	def tearDown(self):
+		for patch in self.patches:
+			patch.stop()
+		BOOKING["on"] = False
+		super().tearDown()
+
+	def test_the_pages_are_written_once_and_are_noindex(self):
+		for name, route, lang in (
+			("wk-booking-uk", "online-booking", "uk"),
+			("wk-booking-en", "en/online-booking", "en"),
+		):
+			self.assertEqual(
+				frappe.db.get_value(PAGE, name, ["route", "language", "published", "disable_indexing"]),
+				(route, lang, 1, 1),
+			)
+		self.assertEqual(sync.sync(), {})
+		self.assertEqual(install.after_app_install("foss_booking"), None)
+		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 2)
+
+	def test_the_route_of_the_booking_pages_is_never_taken(self):
+		frappe.db.delete(PAGE, {"name": ["like", "wk-booking-%"]})
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))
+		with mock.patch.object(sync, "_booking_route", lambda: "online-booking"):
+			sync.sync()
+		self.assertFalse(frappe.db.exists(PAGE, "wk-booking-uk"))
+		self.assertTrue(frappe.db.exists(PAGE, "wk-booking-en"))
+
+	def test_the_page_says_that_booking_is_closed_while_it_is_off(self):
+		for path in ("/online-booking", "/en/online-booking"):
+			status, html, _ = fetch(path)
+			self.assertEqual(status, 200, path)
+			self.assertNotIn("/book/embed.js", html)
+		self.assertIn("Онлайн-запис зараз недоступний", fetch("/online-booking")[1])
+		self.assertIn("Online booking is not available now", fetch("/en/online-booking")[1])
+
+	def test_a_raw_script_is_served_on_the_published_page(self):
+		"""Builder keeps a script of a raw block as it is: this is what the booking frame needs."""
+		BOOKING["on"] = True
+		html = fetch("/online-booking")[1]
+		self.assertIn('<script src="/book/embed.js" data-lang="uk"></script>', html)
+		self.assertIn('<noscript><a href="/book?lang=uk">', html)
+		self.assertIn('<script src="/book/embed.js" data-lang="en"></script>', fetch("/en/online-booking")[1])
+
+	def test_a_change_of_the_booking_state_shows_without_clearing_the_cache(self):
+		fetch("/online-booking")
+		BOOKING["on"] = True
+		status, html, headers = fetch("/online-booking", clear=False)
+		self.assertIn("/book/embed.js", html)
+		self.assertNotEqual(headers.get("X-From-Cache"), "True")
+
+	def test_clearing_the_website_cache_drops_the_cached_builder_pages(self):
+		from frappe.website.utils import clear_website_cache
+
+		fetch("/about")
+		self.assertEqual(
+			fetch("/about", clear=False)[2].get("X-From-Cache"), "True", "the page cache is off on this site"
+		)
+		clear_website_cache()
+		self.assertNotEqual(fetch("/about", clear=False)[2].get("X-From-Cache"), "True")
+
+	def test_the_sitemap_lists_the_standard_pages_but_not_the_booking_page(self):
+		self.configure(allow_search_engines=1)
+		html = fetch("/sitemap.xml")[1]
+		self.assertIn("/about</loc>", html, "the sitemap lists no pages at all")
+		self.assertNotIn("online-booking", html)
+		self.assertNotIn("/privacy</loc>", html)
+
+	def test_the_header_does_not_link_the_booking_page(self):
+		for path in ("/", "/about", "/en"):
+			self.assertNotIn("online-booking", fetch(path)[1], path)

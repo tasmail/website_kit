@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.5
+
+- A site that has the Online Booking app (foss_booking) gets one more page, "Online booking" (`/online-booking`, `/en/online-booking`),
+  made of the standard header and footer and the booking frame. While online booking is switched off in the booking app, the page says
+  so. The page is not added to the menu (the header shows the booking link of the booking app) and is closed to search engines.
+  A site without the booking app is unchanged.
+
 ## 0.3.4
 
 - The texts of the Website Kit Settings screen are written for the owner of a site: no file names, setting names or

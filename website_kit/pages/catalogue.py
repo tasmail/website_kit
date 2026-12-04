@@ -49,3 +49,5 @@ DATA_SCRIPT = _TEMPLATE.replace("__LIMIT__", str(LIMIT))
 # The contact and privacy pages carry a tiny script on purpose: a page with a data script is never page-cached, and what they
 # show (the form, the reCAPTCHA paragraph) depends on the host of the request and the state of the guard.
 CONTACT_SCRIPT = "data.wk_contact_page = 1\n"
+# The booking page too: what it shows (the frame or the closed note) follows the booking settings, which the page cache would not.
+BOOKING_SCRIPT = "data.wk_booking_page = 1\n"
