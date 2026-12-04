@@ -76,6 +76,23 @@ def wk_privacy_captcha(lang="uk"):
 
 
 @never_raises
+def wk_booking_embed(lang="uk"):
+	"""The online booking frame of the booking page: the script of the booking app (it adds the frame and sizes it), with a plain link
+	for a browser without scripts; a short note while the booking app offers no page (it is off, or not installed)."""
+	lang = _language(lang)
+	text = _text(lang)
+	for partner in partners.contributions(lang):
+		embed = partner.get("embed")
+		if partners.valid_path(embed):
+			link = f"{esc(partner['path'])}?lang={lang}"
+			return (
+				f'<script src="{esc(embed)}" data-lang="{lang}"></script>'
+				f'<noscript><a href="{link}">{esc(text["booking_open"])}</a></noscript>'
+			)
+	return f'<p style="margin:0">{esc(text["booking_closed"])}</p>'
+
+
+@never_raises
 def wk_head(lang="uk", key="home"):
 	"""The `<head>` additions of a standard page: the kit stylesheets, robots, hreflang pairs, Organization data, guard client."""
 	settings = contact.kit_settings()

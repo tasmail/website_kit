@@ -46,6 +46,19 @@ defined in `website_kit/jinja_api.py`); each escapes what it returns, never rais
 | `wk_contact_aside(lang)` | the contacts card next to the form (empty while the fallback shows them) |
 | `wk_controller(lang)` | the data controller of the Privacy page, or its placeholder |
 | `wk_privacy_captcha(lang)` | the reCAPTCHA paragraph of the Privacy page, only while the form exists |
+| `wk_booking_embed(lang)` | the booking frame of the Online booking page: the script the booking app offers (`embed` of its `website_kit_partners` entry) and a plain link; a short note while the booking app offers none |
+
+## The Online booking page
+
+A site that has foss_booking installed also gets the Builder pages `wk-booking-uk` (`/online-booking`) and `wk-booking-en`
+(`/en/online-booking`): the shared header and footer, a heading and the booking frame (`wk_booking_embed`). The page is written when
+the app is installed and on every migrate, by the same policy as the other pages. It is created while foss_booking is installed, not only
+while online booking is on: when booking is off the page shows a short note instead of the frame. Uninstalling foss_booking does not
+delete the page (the kit never deletes a page): it stays, closed to search engines, and keeps showing the note. It is closed to search engines
+(it repeats the booking pages), is not in the menu and is not listed in the sitemap, and it carries a data script, so Frappe never
+caches it and it follows the booking switch at once. It is not part of the content lock (`content_lock.json`): `tests/test_booking_page.py`
+pins its own hash. The page is skipped when its route equals the public route of the booking pages; the check runs when the page is written, so a public
+route changed to `online-booking` later does not remove an existing page (the booking pages answer that route first, and the owner can delete the page).
 
 ## The catalogue strip
 

@@ -28,7 +28,7 @@ def test_every_text_key_is_used():
 	package = specs.Path(specs.__file__).parent.parent
 	source = "".join(path.read_text(encoding="utf-8") for path in package.rglob("*.py") if path.name != "content.py")
 	built = re.compile(
-		r"feature\d_(title|text)|(home|about|contact|privacy)_(title|description)"
+		r"feature\d_(title|text)|(home|about|contact|privacy|booking)_(title|description)"
 	)  # keys made by f-strings
 	for key in content.TEXT["uk"]:
 		assert f'"{key}"' in source or f"'{key}'" in source or built.fullmatch(key), key
