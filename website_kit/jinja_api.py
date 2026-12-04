@@ -9,7 +9,7 @@ cached reads, so a cached page costs nothing at request time.
 import frappe
 import frappe.utils
 
-from . import __version__, contact, runtime
+from . import __version__, contact, partners, runtime
 from .pages import footer, header, markup
 from .pages.content import ROUTES, TEXT, URLS
 from .safe import never_raises
@@ -156,7 +156,28 @@ def _site_items(lang) -> list:
 		for row in rows
 		if not row.parent_label
 	]
-	return shop.visible_menu(items)
+	return _with_partners(shop.visible_menu(items), lang)
+
+
+def _with_partners(items, lang) -> list:
+	"""`items` plus one entry per partner contribution (`partners.contributions`), unless the site already links that path."""
+	taken = {header._path(url) for item in items for url in [item["url"], *(c["url"] for c in item["children"])]}
+	taken.discard("")
+	added = []
+	for partner in partners.contributions(lang):
+		path = header._path(partner["path"])
+		if not path or path in taken:
+			continue
+		taken.add(path)
+		added.append(
+			{
+				"label": frappe._(partner["label"], lang=lang),
+				"url": f"{partner['path']}?lang={lang}",
+				"new_tab": False,
+				"children": [],
+			}
+		)
+	return items + added if added else items
 
 
 def _request_path() -> str:
