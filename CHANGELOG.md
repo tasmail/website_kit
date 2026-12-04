@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- A site that has the Online Booking app (foss_booking) now lists its booking page for search engines: the page is added to
+  `sitemap.xml` and to a new `llms.txt` (a short text index of the site). Both appear only while the owner has opened the site to
+  search engines, online booking is on and its page is meant for indexing, and the site's robots rules allow the address. Otherwise
+  the sitemap is exactly the stock one and `llms.txt` answers "not found", as on a site without the booking app.
+
 ## 0.3.5
 
 - A site that has the Online Booking app (foss_booking) gets one more page, "Online booking" (`/online-booking`, `/en/online-booking`),

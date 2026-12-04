@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
+import website_kit  # noqa: F401  imported first, so that the fixture below always has a package to put back
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 UK = {"Online booking": "Запис онлайн"}
@@ -15,7 +17,7 @@ class Fake:
 	"""A stand-in `frappe`: the hooks, the attributes they point to, the website settings and the kit settings."""
 
 	def __init__(self):
-		self.hooks, self.attrs, self.rows, self.logged = {}, {}, [], []
+		self.hooks, self.attrs, self.rows, self.logged, self.robots = {}, {}, [], [], ""
 		self.settings = SimpleNamespace(preset="clear", token_overrides="", custom_base="")
 
 	def get_hooks(self, name):
@@ -45,6 +47,10 @@ def kit():
 	frappe.local = SimpleNamespace()
 	frappe._ = fake.translate
 	frappe.utils = types.ModuleType("frappe.utils")
+	frappe.utils.get_url = lambda uri="": "https://shop.example" + ("/" + uri.lstrip("/") if uri else "")
+	frappe.utils.nowdate = lambda: "2026-12-04"
+	frappe.db = SimpleNamespace(get_single_value=lambda *args: fake.robots)
+	frappe.PageDoesNotExistError = type("PageDoesNotExistError", (Exception,), {})
 	frappe.get_installed_apps = list
 	frappe.get_hooks = fake.get_hooks
 	frappe.get_attr = fake.get_attr
@@ -62,19 +68,17 @@ def kit():
 		yield SimpleNamespace(
 			fake=fake, api=api, partners=importlib.import_module("website_kit.partners"),
 			integration=importlib.import_module("website_kit.integration"),
+			discovery=importlib.import_module("website_kit.discovery"),
 		)  # fmt: skip
 	finally:
-		for name in [name for name in sys.modules if name.split(".")[0] in ("frappe", "website_kit")]:
+		imported = [name for name in sys.modules if name.split(".")[0] in ("frappe", "website_kit")]
+		for name in imported:
 			sys.modules.pop(name)
 		sys.modules.update(saved)
 		package = sys.modules["website_kit"]
-		for name in [
-			*saved,
-			"website_kit.jinja_api",
-			"website_kit.shop",
-			"website_kit.partners",
-			"website_kit.integration",
-		]:
+		# A submodule imported against the stand-in must not stay behind as an attribute of the package: the next
+		# `from . import x` would find it there and bind to the stand-in of an earlier test.
+		for name in imported:
 			child = name.removeprefix("website_kit.")
 			if name.startswith("website_kit.") and "." not in child:
 				if name in saved:

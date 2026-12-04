@@ -11,7 +11,7 @@ HOOK = "website_kit_partners"
 _logged = set()
 
 
-def _log_once(title) -> None:
+def log_once(title) -> None:
 	"""A broken partner fails on every uncached render; the Error Log gets one entry per problem and process."""
 	if title not in _logged:
 		_logged.add(title)
@@ -33,14 +33,14 @@ def contributions(lang) -> list[dict]:
 	try:
 		hooks = frappe.get_hooks(HOOK) or []
 	except Exception:
-		_log_once("Website Kit: partner hooks failed")
+		log_once("Website Kit: partner hooks failed")
 		return []
 	found = []
 	for dotted in hooks:
 		try:
 			item = frappe.get_attr(dotted)(lang)
 		except Exception:
-			_log_once(f"Website Kit: partner {dotted} failed")
+			log_once(f"Website Kit: partner {dotted} failed")
 			continue
 		if not isinstance(item, dict):
 			continue

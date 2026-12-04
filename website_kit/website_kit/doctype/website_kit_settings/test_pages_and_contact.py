@@ -778,40 +778,49 @@ class TestCatalogueStrip(KitTestCase):
 
 
 BOOKING_PARTNER = "website_kit.website_kit.doctype.website_kit_settings.test_pages_and_contact.booking_partner"
-BOOKING = {"on": False}
+BOOKING = {"on": False, "indexable": False, "hooked": True}
 
 
 def booking_partner(lang):
 	"""A stand-in for the hook function of foss_booking: nothing while booking is off, else the entry of its pages."""
 	if not BOOKING["on"]:
 		return None
-	return {"label": "Online booking", "path": "/book", "indexable": False, "embed": "/book/embed.js"}
+	return {"label": "Online booking", "path": "/book", "indexable": BOOKING["indexable"], "embed": "/book/embed.js"}
 
 
-class TestBookingPage(KitTestCase):
-	"""The online booking page of a site that has foss_booking (a stand-in: no foss_booking app is needed, only its hook)."""
+class PartnerTestCase(KitTestCase):
+	"""A site that has foss_booking, with a stand-in for it: no foss_booking app is needed, only its hook."""
 
 	def setUp(self):
 		super().setUp()
-		BOOKING["on"] = False
+		BOOKING.update(on=False, indexable=False, hooked=True)
 		real = frappe.get_hooks
 		self.patches = [
 			mock.patch.object(sync, "booking_installed", lambda: True),
 			mock.patch(
 				"frappe.get_hooks",
-				lambda hook=None, *a, **k: [BOOKING_PARTNER] if hook == "website_kit_partners" else real(hook, *a, **k),
+				lambda hook=None, *a, **k: (
+					[BOOKING_PARTNER] if hook == "website_kit_partners" and BOOKING["hooked"] else real(hook, *a, **k)
+				),
 			),
 		]
 		for patch in self.patches:
 			patch.start()
-		sync.sync()
-		frappe.db.commit()
 
 	def tearDown(self):
 		for patch in self.patches:
 			patch.stop()
-		BOOKING["on"] = False
+		BOOKING.update(on=False, indexable=False, hooked=True)
 		super().tearDown()
+
+
+class TestBookingPage(PartnerTestCase):
+	"""The online booking page of a site that has foss_booking."""
+
+	def setUp(self):
+		super().setUp()
+		sync.sync()
+		frappe.db.commit()
 
 	def test_the_pages_are_written_once_and_are_noindex(self):
 		for name, route, lang in (
@@ -886,3 +895,87 @@ class TestBookingPage(KitTestCase):
 	def test_the_header_does_not_link_the_booking_page(self):
 		for path in ("/", "/about", "/en"):
 			self.assertNotIn("online-booking", fetch(path)[1], path)
+
+
+class TestPartnerDiscovery(PartnerTestCase):
+	"""The sitemap and llms.txt: the partner page is listed only when a partner contributes it, it is indexable, the owner opened the
+	site to search engines and the robots rules allow it. (Builder's own sitemap is the one served here: its app is installed after
+	Frappe's, and Frappe takes the www page of the app installed last.)"""
+
+	def setUp(self):
+		super().setUp()
+		self.saved_robots = frappe.db.get_single_value("Website Settings", "robots_txt")
+
+	def tearDown(self):
+		frappe.db.set_single_value("Website Settings", "robots_txt", self.saved_robots)
+		frappe.db.commit()
+		super().tearDown()
+
+	def open(self, **state):
+		self.configure(allow_search_engines=1)
+		BOOKING.update(on=True, indexable=True, **state)
+
+	def locs(self):
+		import xml.etree.ElementTree as ET
+
+		status, body, headers = fetch("/sitemap.xml")
+		self.assertEqual(status, 200)
+		root = ET.fromstring(body)  # valid XML
+		ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+		return {
+			url.findtext("s:loc", namespaces=ns): url.findtext("s:lastmod", namespaces=ns)
+			for url in root.findall("s:url", ns)
+		}
+
+	def book(self, locs):
+		return {loc: mod for loc, mod in locs.items() if loc.endswith("/book")}
+
+	def test_the_partner_page_is_in_the_sitemap_with_the_date_of_today(self):
+		self.open()
+		locs = self.locs()
+		self.assertTrue(any(loc.endswith("/about") for loc in locs), "the stock entries are kept")
+		self.assertEqual(list(self.book(locs).values()), [frappe.utils.nowdate()])
+		self.assertEqual(len(self.book(locs)), 1)
+
+	def test_without_a_condition_the_sitemap_is_the_stock_one(self):
+		self.open(hooked=False)
+		stock = fetch("/sitemap.xml")[1]
+		for state in (
+			{"hooked": True, "on": False},  # the partner offers nothing (booking off)
+			{"hooked": True, "on": True, "indexable": False},
+		):
+			BOOKING.update(state)
+			self.assertEqual(fetch("/sitemap.xml")[1], stock, state)
+		BOOKING.update(hooked=True, on=True, indexable=True)
+		self.configure(allow_search_engines=0)  # the site is closed to search engines
+		self.assertEqual(self.book(self.locs()), {})
+		self.open()
+		frappe.db.set_single_value("Website Settings", "robots_txt", "User-agent: *\nDisallow: /book\n")
+		frappe.db.commit()
+		self.assertEqual(self.book(self.locs()), {})
+
+	def test_llms_txt_is_a_404_without_a_partner_and_a_text_with_one(self):
+		self.configure(allow_search_engines=1)
+		BOOKING.update(hooked=False)
+		self.assertEqual(fetch("/llms.txt")[0], 404)
+		BOOKING.update(hooked=True, on=False)
+		self.assertEqual(fetch("/llms.txt")[0], 404)
+		BOOKING.update(on=True, indexable=True)
+		status, body, headers = fetch("/llms.txt")
+		self.assertEqual(status, 200)
+		self.assertTrue(headers["Content-Type"].startswith("text/plain"), headers["Content-Type"])
+		self.assertIn("## Pages", body)
+		self.assertRegex(body, r"- \[Online booking\]\(https?://[^)]+/book\)")
+
+	def test_llms_txt_follows_the_same_conditions_as_the_sitemap(self):
+		self.open()
+		self.assertEqual(fetch("/llms.txt")[0], 200)
+		BOOKING.update(indexable=False)
+		self.assertEqual(fetch("/llms.txt")[0], 404)
+		self.open()
+		self.configure(allow_search_engines=0)
+		self.assertEqual(fetch("/llms.txt")[0], 404)
+		self.open()
+		frappe.db.set_single_value("Website Settings", "robots_txt", "User-agent: *\nDisallow: /book\n")
+		frappe.db.commit()
+		self.assertEqual(fetch("/llms.txt")[0], 404)

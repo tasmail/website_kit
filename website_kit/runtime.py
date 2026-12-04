@@ -4,7 +4,7 @@ import json
 
 import frappe
 
-from . import WK_THEME_API, __version__, seo, stockpage
+from . import WK_THEME_API, __version__, discovery, seo, stockpage
 from .theme.escape import esc, safe_url
 
 SETTINGS = "Website Kit Settings"
@@ -143,6 +143,7 @@ def update_website_context(context):
 			"scripts": stockpage.scripts(guard=True, messages=webshop_messages() if shop_on else {}),
 		},
 	}
+	values.update(discovery.sitemap_context(context))  # the sitemap page only; nothing for any other page
 	if shop_on:
 		values["body_class"] = f"{context.get('body_class') or ''} wk-shop".strip()
 	if context.get("top_bar_items"):
