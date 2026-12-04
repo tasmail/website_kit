@@ -60,6 +60,19 @@ caches it and it follows the booking switch at once. It is not part of the conte
 pins its own hash. The page is skipped when its route equals the public route of the booking pages; the check runs when the page is written, so a public
 route changed to `online-booking` later does not remove an existing page (the booking pages answer that route first, and the owner can delete the page).
 
+## The sitemap and llms.txt for partner pages
+
+A partner app (foss_booking) can offer a page to crawlers through the `website_kit_partners` entry (`path`, `indexable`). The kit adds
+it to `sitemap.xml` (with today's date) and writes it into `llms.txt` only when all of this holds: a partner offers it, the entry says
+`indexable`, "Allow search engines" is on in Website Kit Settings, and the site's robots rules (Website Settings) do not forbid the
+path. In any other case the sitemap is untouched and `/llms.txt` is a plain 404.
+
+The sitemap entry is added by the `update_website_context` hook (`website_kit/discovery.py`), for the sitemap page only, to the `links`
+the served sitemap has already built. This is deliberate: a `page_renderer` for `sitemap.xml` would have to call Frappe's sitemap
+and so would bypass Builder's own sitemap on Builder sites (Builder ships its own `www/sitemap`, installed after Frappe's, and it is
+the one served; it leaves out pages closed to indexing). `llms.txt` is the www page `website_kit/www/llms.txt` with the controller
+`website_kit/www/llms.py`.
+
 ## The catalogue strip
 
 The Home page has a data script (`website_kit/pages/catalogue.py`) that reads the published Website Items: one query, at most 8
