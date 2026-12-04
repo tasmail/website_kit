@@ -197,12 +197,26 @@ def test_a_failing_partner_is_ignored_and_the_good_one_stays(kit):
 @pytest.mark.parametrize(
 	"value",
 	[None, "text", [], {}, {"label": "X"}, {"path": "/book"}, {"label": "", "path": "/b"}, {"label": "X", "path": "book"},
-	{"label": 1, "path": "/b"}, {"label": "X", "path": 5}, {"label": "X", "path": "//"}],
+	{"label": 1, "path": "/b"}, {"label": "X", "path": 5}, {"label": "X", "path": "//"}, {"label": "X", "path": "//evil.com"}, {"label": "X", "path": "/a?b=1"}, {"label": "X", "path": "/a#b"}, {"label": "X", "path": "/a\\b"}],
 )  # fmt: skip
 def test_an_invalid_contribution_is_ignored(kit, value):
 	kit.fake.hooks["website_kit_partners"] = ["p.fn"]
 	kit.fake.attrs["p.fn"] = lambda lang: value
 	assert render(kit, "uk") == []
+
+
+def test_a_broken_partner_is_logged_once_however_often_the_page_renders(kit):
+	kit.fake.hooks["website_kit_partners"] = ["bad.fn"]
+	kit.fake.attrs["bad.fn"] = lambda lang: 1 / 0
+	for _ in range(3):
+		render(kit, "uk")
+	assert len(kit.fake.logged) == 1
+
+
+@pytest.mark.parametrize("path", ["//evil.com", "//", "/a\\b", "/a?b=1", "/a#b"])
+def test_the_partner_module_itself_rejects_unsafe_paths(kit, path):
+	partner(kit, path=path)
+	assert kit.partners.contributions("uk") == []
 
 
 def test_a_broken_hook_list_gives_no_item(kit):
