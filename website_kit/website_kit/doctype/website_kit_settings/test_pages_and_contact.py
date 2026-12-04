@@ -826,6 +826,15 @@ class TestBookingPage(KitTestCase):
 		self.assertEqual(install.after_app_install("foss_booking"), None)
 		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 2)
 
+	def test_a_site_without_foss_booking_gets_no_booking_page(self):
+		frappe.db.delete(PAGE, {"name": ["like", "wk-booking-%"]})
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))
+		with mock.patch.object(sync, "booking_installed", lambda: False):
+			sync.sync()
+			install.after_app_install("foss_booking")
+		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 0)
+		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-%"]}), 9)
+
 	def test_the_route_of_the_booking_pages_is_never_taken(self):
 		frappe.db.delete(PAGE, {"name": ["like", "wk-booking-%"]})
 		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))

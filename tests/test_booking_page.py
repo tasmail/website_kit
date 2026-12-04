@@ -52,6 +52,44 @@ def test_the_booking_page_is_not_in_the_menu():
 	assert "online-booking" not in tree
 
 
+# ---- which site gets the page
+
+
+def sync_module(kit, installed, route="", has_settings=True):
+	import importlib
+	import sys
+	from types import SimpleNamespace
+
+	frappe = sys.modules["frappe"]
+	frappe.get_installed_apps = lambda: ["frappe", *(["foss_booking"] if installed else [])]
+	frappe.db = SimpleNamespace(exists=lambda *a: has_settings, get_single_value=lambda *a: route)
+	return importlib.import_module("website_kit.pages.sync")
+
+
+def test_a_site_without_foss_booking_gets_no_booking_page(kit):
+	assert sync_module(kit, installed=False, route="x").booking_specs() == []
+
+
+def test_a_site_with_foss_booking_gets_both_pages(kit):
+	assert [s["name"] for s in sync_module(kit, installed=True).booking_specs()] == ["wk-booking-uk", "wk-booking-en"]
+
+
+@pytest.mark.parametrize(
+	("route", "left"),
+	[
+		("online-booking", ["wk-booking-en"]),
+		("/en/online-booking/", ["wk-booking-uk"]),
+		("book", ["wk-booking-uk", "wk-booking-en"]),
+	],
+)
+def test_a_language_at_the_public_route_of_the_booking_pages_is_skipped(kit, route, left):
+	assert [s["name"] for s in sync_module(kit, installed=True, route=route).booking_specs()] == left
+
+
+def test_without_booking_settings_nothing_is_skipped(kit):
+	assert len(sync_module(kit, installed=True, route="online-booking", has_settings=False).booking_specs()) == 2
+
+
 # ---- wk_booking_embed
 
 
