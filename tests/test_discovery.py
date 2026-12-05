@@ -121,7 +121,7 @@ def test_llms_text_has_the_title_and_the_link(kit):
 	text = kit.discovery.llms_text("Shop & Co", [{"label": "Online booking", "path": "/book"}])
 	assert (
 		text
-		== "# Shop & Co\n\n> Shop & Co: online booking.\n\n## Pages\n\n- [Online booking](https://shop.example/book)\n"
+		== "# Shop & Co\n\n> Shop & Co: Online booking.\n\n## Pages\n\n- [Online booking](https://shop.example/book)\n"
 	)
 
 

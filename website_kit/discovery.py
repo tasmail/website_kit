@@ -61,7 +61,8 @@ def sitemap_context(context) -> dict:
 
 
 def llms_text(title, found) -> str:
-	"""The text of llms.txt: the site title and a link to each partner page."""
-	lines = [f"# {title}", "", f"> {title}: online booking.", "", "## Pages", ""]
+	"""The text of llms.txt: the site title, a summary made of the page labels and a link to each partner page."""
+	summary = ", ".join(page["label"] for page in found)
+	lines = [f"# {title}", "", f"> {title}: {summary}.", "", "## Pages", ""]
 	lines += [f"- [{page['label']}]({_url(page['path'])})" for page in found]
 	return "\n".join(lines) + "\n"
