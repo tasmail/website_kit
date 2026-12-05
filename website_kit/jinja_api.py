@@ -68,10 +68,9 @@ def wk_privacy_captcha(lang="uk"):
 	if not contact.form_state().render:
 		return ""
 	text = _text(lang)
-	style = 'style="margin:0"'
 	return (
-		f'<div style="display:grid;gap:calc(var(--wk-space-unit) * 1.5)"><h2 {style}>{esc(text["privacy3_title"])}</h2>'
-		f"<p {style}>{esc(text['privacy3_text'])}</p></div>"
+		f'<div class="wk-contact__stack wk-contact__stack--tight"><h2 class="wk-contact__flush">{esc(text["privacy3_title"])}</h2>'
+		f'<p class="wk-contact__flush">{esc(text["privacy3_text"])}</p></div>'
 	)
 
 

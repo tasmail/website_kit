@@ -16,7 +16,7 @@ def test_the_form_is_marked_for_the_guard_and_has_a_trap_and_labels():
 	assert html.count("<label") == 3 and html.count("</label>") == 3
 	assert 'type="email"' in html and "required" in html and 'role="status"' in html
 	assert 'class="wk-field"' in html and 'class="wk-button"' in html
-	assert '<a href="/privacy" style="text-decoration:underline">' in html and "reCAPTCHA" in html
+	assert '<a href="/privacy" class="wk-contact__link">' in html and "reCAPTCHA" in html
 
 
 def test_without_a_ready_privacy_page_the_form_does_not_ask_for_consent_to_it():
@@ -69,7 +69,7 @@ def test_the_fallback_has_no_form_and_lists_the_contacts():
 
 def test_the_aside_is_a_card_of_the_contacts():
 	html = markup.contact_aside(UK, {"email": "me@example.com"})
-	assert 'class="wk-card"' in html and "mailto:me@example.com" in html
+	assert 'class="wk-card wk-contact__stack"' in html and "mailto:me@example.com" in html
 
 
 def test_head_tags_are_closed_and_minimal_by_default():

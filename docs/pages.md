@@ -46,6 +46,10 @@ defined in `website_kit/jinja_api.py`); each escapes what it returns, never rais
 | `wk_contact_aside(lang)` | the contacts card next to the form (empty while the fallback shows them) |
 | `wk_controller(lang)` | the data controller of the Privacy page, or its placeholder |
 | `wk_privacy_captcha(lang)` | the reCAPTCHA paragraph of the Privacy page, only while the form exists |
+
+No call returns an inline `style=` attribute (nor do the header and the footer): the look comes from the internal `wk-contact__*`
+classes of `wk.css` (`__link`, `__list`, `__stack`, `__flush`, `__small`, `__label`, `__trap`), so a page with a strict Content
+Security Policy shows the same markup. `tests/test_shell_golden.py` pins the markup against release 0.3.5.
 | `wk_booking_embed(lang)` | the booking frame of the Online booking page: the script the booking app offers (`embed` of its `website_kit_partners` entry) and a plain link; a short note while the booking app offers none |
 
 ## The Online booking page
