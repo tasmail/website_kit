@@ -48,12 +48,12 @@ defined in `website_kit/jinja_api.py`); each escapes what it returns, never rais
 | `wk_privacy_captcha(lang)` | the reCAPTCHA paragraph of the Privacy page, only while the form exists |
 
 No call returns an inline `style=` attribute (nor do the header and the footer): the look comes from the internal `wk-contact__*`
-classes of `wk.css` (`__link`, `__list`, `__stack`, `__flush`, `__small`, `__label`, `__trap`), so a page with a strict Content
+classes of `wk.css` (`__link`, `__list`, `__stack`, `__stack--tight`, `__flush`, `__small`, `__label`, `__trap`), so a page with a strict Content
 Security Policy shows the same markup. `tests/test_shell_golden.py` pins the markup against release 0.3.5.
 
 Release 0.3.6 removed the Online booking page of 0.3.5 (`wk-booking-uk`, `wk-booking-en`): the booking app shows its pages with the
 site's header and footer itself and adds its menu entry as a Website Settings Top Bar Item. The patch `remove_booking_page_0_3_6`
-deletes a page the kit wrote and nobody edited; an edited page stays and is named in the note of the settings page.
+deletes a page the kit wrote and nobody edited; an edited page is kept but unpublished and named in the note of the settings page.
 
 ## The sitemap and llms.txt for partner pages
 
