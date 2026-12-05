@@ -40,7 +40,7 @@ class Fake:
 
 @pytest.fixture
 def kit():
-	"""`jinja_api`, `partners` and `integration` imported against a stand-in `frappe`; everything is put back after."""
+	"""`jinja_api`, `partners` and `discovery` imported against a stand-in `frappe`; everything is put back after."""
 	saved = {name: module for name, module in sys.modules.items() if name.split(".")[0] in ("frappe", "website_kit")}
 	fake = Fake()
 	frappe = types.ModuleType("frappe")
@@ -67,7 +67,6 @@ def kit():
 		api_shop.visible_menu = lambda items: items
 		yield SimpleNamespace(
 			fake=fake, api=api, partners=importlib.import_module("website_kit.partners"),
-			integration=importlib.import_module("website_kit.integration"),
 			discovery=importlib.import_module("website_kit.discovery"),
 		)  # fmt: skip
 	finally:
@@ -75,13 +74,15 @@ def kit():
 		for name in imported:
 			sys.modules.pop(name)
 		sys.modules.update(saved)
-		package = sys.modules["website_kit"]
-		# A submodule imported against the stand-in must not stay behind as an attribute of the package: the next
-		# `from . import x` would find it there and bind to the stand-in of an earlier test.
+		# A submodule imported against the stand-in must not stay behind as an attribute of its package (`website_kit` or a
+		# subpackage such as `website_kit.pages`): the next `from . import x` would find it there and bind to the stand-in of an
+		# earlier test.
 		for name in imported:
-			child = name.removeprefix("website_kit.")
-			if name.startswith("website_kit.") and "." not in child:
-				if name in saved:
-					setattr(package, child, saved[name])
-				elif hasattr(package, child):
-					delattr(package, child)
+			parent, _, child = name.rpartition(".")
+			package = sys.modules.get(parent)
+			if package is None or not name.startswith("website_kit."):
+				continue
+			if name in saved:
+				setattr(package, child, saved[name])
+			elif hasattr(package, child):
+				delattr(package, child)

@@ -527,7 +527,15 @@
 		"wk-header__menu",
 		"wk-header__burger",
 		"wk-header__nav--wide",
-		"wk-header__nav--narrow"
+		"wk-header__nav--narrow",
+		"wk-contact__link",
+		"wk-contact__list",
+		"wk-contact__stack",
+		"wk-contact__stack--tight",
+		"wk-contact__flush",
+		"wk-contact__small",
+		"wk-contact__label",
+		"wk-contact__trap"
 	],
 	"messages": {
 		"too-large": "The CSS is larger than {0} KB.",

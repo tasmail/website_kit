@@ -313,6 +313,25 @@ a { color: var(--wk-color-link); }
 	padding: calc(var(--wk-space-unit) / 4) var(--wk-space-unit);
 }
 
+/* The contact facts, the contact form and the privacy paragraph (`website_kit/pages/markup.py`, `jinja_api.py`) use these classes, never
+ * inline `style=` attributes, so a page with a strict Content Security Policy shows them the same way. */
+.wk-contact__link { text-decoration: underline; } /* a link inside a line of text must not rely on colour alone */
+
+.wk-contact__list {
+	display: grid;
+	gap: var(--wk-space-unit);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.wk-contact__stack { display: grid; gap: calc(var(--wk-space-unit) * 2); }
+.wk-contact__stack--tight { gap: calc(var(--wk-space-unit) * 1.5); }
+.wk-contact__flush { margin: 0; }
+.wk-contact__small { font-size: 0.9em; }
+.wk-contact__label { display: grid; font-weight: 600; gap: calc(var(--wk-space-unit) / 2); }
+.wk-contact__trap { inset-inline-start: -10000px; position: absolute; } /* the field for robots, off screen */
+
 @media (prefers-reduced-motion: reduce) {
 	.wk-skip-link { transition: none; }
 }
