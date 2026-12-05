@@ -849,7 +849,7 @@ class TestRemovedBookingPage(PartnerTestCase):
 		frappe.db.commit()
 		self.assertEqual(patch.remove_pages(), {"wk-booking-uk": "deleted", "wk-booking-en": "kept"})
 		self.assertFalse(frappe.db.exists(PAGE, "wk-booking-uk"))
-		self.assertTrue(frappe.db.exists(PAGE, "wk-booking-en"))
+		self.assertEqual(frappe.db.get_value(PAGE, "wk-booking-en", ["published", "page_title"]), (0, "Book with us"))
 		self.assertFalse([key for key in self.page_state() if "wk-booking" in key])
 		self.assertIn("wk-booking-en: the Online booking page", frappe.db.get_single_value(SETTINGS, "pages_note"))
 		self.assertNotIn("wk-booking-uk", frappe.db.get_single_value(SETTINGS, "pages_note"))
@@ -866,7 +866,7 @@ class TestRemovedBookingPage(PartnerTestCase):
 		self.old_page("wk-booking-uk", "online-booking", "uk")
 		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))
 		self.assertEqual(patch.remove_pages(), {"wk-booking-uk": "kept"})
-		self.assertTrue(frappe.db.exists(PAGE, "wk-booking-uk"))
+		self.assertEqual(frappe.db.get_value(PAGE, "wk-booking-uk", "published"), 0)
 
 	def test_without_the_page_the_patch_does_nothing(self):
 		from website_kit.patches.v0_3 import remove_booking_page_0_3_6 as patch
