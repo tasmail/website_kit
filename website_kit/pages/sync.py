@@ -27,25 +27,6 @@ def builder_ready() -> bool:
 	return "builder" in frappe.get_installed_apps() and bool(frappe.db.exists("DocType", PAGE))
 
 
-def booking_installed() -> bool:
-	return "foss_booking" in frappe.get_installed_apps()
-
-
-def _booking_route() -> str:
-	"""The public route of the booking pages (empty when the booking settings do not exist)."""
-	if not frappe.db.exists("DocType", "Booking Settings"):
-		return ""
-	return (frappe.db.get_single_value("Booking Settings", "public_route") or "").strip("/")
-
-
-def booking_specs() -> list[dict]:
-	"""The online booking pages of this site: none unless foss_booking is installed, and none at the route its own pages answer."""
-	if not booking_installed():
-		return []
-	route = _booking_route()
-	return [spec for spec in specs.booking_specs() if not route or spec["fields"]["route"].strip("/") != route]
-
-
 def _load_state() -> dict:
 	raw = frappe.db.get_single_value(SETTINGS, STATE_FIELD)
 	try:
@@ -143,7 +124,7 @@ def sync() -> dict:
 		return {}
 	state = _load_state()
 	changes, notes = {}, []
-	for spec in [*specs.all_specs(), *booking_specs()]:
+	for spec in specs.all_specs():
 		kind, name, shipped = spec["kind"], spec["name"], spec["hash"]
 		key = f"{kind}:{name}"
 		exists = bool(frappe.db.exists(kind, name))

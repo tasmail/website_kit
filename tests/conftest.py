@@ -40,7 +40,7 @@ class Fake:
 
 @pytest.fixture
 def kit():
-	"""`jinja_api`, `partners` and `integration` imported against a stand-in `frappe`; everything is put back after."""
+	"""`jinja_api`, `partners` and `discovery` imported against a stand-in `frappe`; everything is put back after."""
 	saved = {name: module for name, module in sys.modules.items() if name.split(".")[0] in ("frappe", "website_kit")}
 	fake = Fake()
 	frappe = types.ModuleType("frappe")
@@ -67,7 +67,6 @@ def kit():
 		api_shop.visible_menu = lambda items: items
 		yield SimpleNamespace(
 			fake=fake, api=api, partners=importlib.import_module("website_kit.partners"),
-			integration=importlib.import_module("website_kit.integration"),
 			discovery=importlib.import_module("website_kit.discovery"),
 		)  # fmt: skip
 	finally:

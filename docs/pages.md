@@ -50,19 +50,10 @@ defined in `website_kit/jinja_api.py`); each escapes what it returns, never rais
 No call returns an inline `style=` attribute (nor do the header and the footer): the look comes from the internal `wk-contact__*`
 classes of `wk.css` (`__link`, `__list`, `__stack`, `__flush`, `__small`, `__label`, `__trap`), so a page with a strict Content
 Security Policy shows the same markup. `tests/test_shell_golden.py` pins the markup against release 0.3.5.
-| `wk_booking_embed(lang)` | the booking frame of the Online booking page: the script the booking app offers (`embed` of its `website_kit_partners` entry) and a plain link; a short note while the booking app offers none |
 
-## The Online booking page
-
-A site that has foss_booking installed also gets the Builder pages `wk-booking-uk` (`/online-booking`) and `wk-booking-en`
-(`/en/online-booking`): the shared header and footer, a heading and the booking frame (`wk_booking_embed`). The page is written when
-the app is installed and on every migrate, by the same policy as the other pages. It is created while foss_booking is installed, not only
-while online booking is on: when booking is off the page shows a short note instead of the frame. Uninstalling foss_booking does not
-delete the page (the kit never deletes a page): it stays, closed to search engines, and keeps showing the note. It is closed to search engines
-(it repeats the booking pages), is not in the menu and is not listed in the sitemap, and it carries a data script, so Frappe never
-caches it and it follows the booking switch at once. It is not part of the content lock (`content_lock.json`): `tests/test_booking_page.py`
-pins its own hash. The page is skipped when its route equals the public route of the booking pages; the check runs when the page is written, so a public
-route changed to `online-booking` later does not remove an existing page (the booking pages answer that route first, and the owner can delete the page).
+Release 0.3.6 removed the Online booking page of 0.3.5 (`wk-booking-uk`, `wk-booking-en`): the booking app shows its pages with the
+site's header and footer itself and adds its menu entry as a Website Settings Top Bar Item. The patch `remove_booking_page_0_3_6`
+deletes a page the kit wrote and nobody edited; an edited page stays and is named in the note of the settings page.
 
 ## The sitemap and llms.txt for partner pages
 

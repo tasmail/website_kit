@@ -12,8 +12,6 @@ from .blocks import call, digest, dump
 from .content import LANGUAGES, ROUTES, TEXT
 
 PAGE_KEYS = ("home", "about", "contact", "privacy")
-# Not in PAGE_KEYS and not in `all_specs()`: the page exists only on a site that has foss_booking, so it is outside the content lock.
-BOOKING_KEY = "booking"
 SCRIPT_NAME = "WK Contact"
 SCRIPT_FILE = Path(__file__).with_name("wk_contact.js")
 # Which page of which kind lives in a Builder Page of this name.
@@ -61,14 +59,12 @@ def _page_spec(key, lang, definitions) -> dict:
 		"blocks": dump(tree),
 		"head_html": call("wk_head", lang, key),
 		"published": 1,
-		# The privacy text holds placeholders until the customer fills them in, and the booking page repeats the booking
-		# site's own page: neither is indexed as shipped.
-		"disable_indexing": 1 if key in ("privacy", BOOKING_KEY) else 0,
+		# The privacy text holds placeholders until the customer fills them in: never indexed as shipped.
+		"disable_indexing": 1 if key == "privacy" else 0,
 		"page_data_script": {
 			"home": catalogue.DATA_SCRIPT,
 			"contact": catalogue.CONTACT_SCRIPT,
 			"privacy": catalogue.CONTACT_SCRIPT,
-			BOOKING_KEY: catalogue.BOOKING_SCRIPT,
 		}.get(key, ""),
 		"client_scripts": [SCRIPT_NAME] if key == "contact" else [],
 	}
@@ -85,12 +81,6 @@ def _page_spec(key, lang, definitions) -> dict:
 def page_specs() -> list[dict]:
 	definitions = component_definitions()
 	return [_page_spec(key, lang, definitions) for key in PAGE_KEYS for lang in LANGUAGES]
-
-
-def booking_specs() -> list[dict]:
-	"""The online booking page in both languages, for a site that has foss_booking (the sync step decides; this is pure)."""
-	definitions = component_definitions()
-	return [_page_spec(BOOKING_KEY, lang, definitions) for lang in LANGUAGES]
 
 
 def notfound_spec() -> dict:

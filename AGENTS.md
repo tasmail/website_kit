@@ -12,16 +12,14 @@ work") apply too: analysis, plan, independent review, pull request, merge and de
   (`settings_sync.py`), the base stylesheet `wk.css` and the generated theme file `wk-theme.css` (`apply.py`, `THEME_FILE`), both linked by
   `runtime.update_website_context`. An app of the set extends `templates/web.html` and gets the same shell; there is no per-app shell hook.
 - Hook the kit reads: `website_kit_partners` (`partners.py`: an app returns `{"label", "path", ...}`; the kit logs and skips a broken
-  partner). Target use: the sitemap and `llms.txt` only. The kit never imports another app, and names of other apps do not appear in the
+  partner). It is used for the sitemap and `llms.txt` only. The kit never imports another app, and names of other apps do not appear in the
   kit's hook names, templates or CSS.
 - Kit pages depend on no partner app: with no partner installed every kit page renders as before (`tests/test_partners.py`,
   `tests/test_discovery.py`), and a partner never makes a kit page fail. `tests/test_contract.py` checks that the documented theme names
   (`docs/theming.md`) match the code.
-- No inline `style=` attributes and no inline scripts in the markup the shell emits (header, footer, language button); use classes in the
-  kit stylesheet. Known debt (to be removed, not copied): `style=` in `website_kit/pages/markup.py` and `website_kit/jinja_api.py`; the
-  menu use of the partner hook (`_with_partners`, `jinja_api.py`); the hook `foss_booking_brand_colour` with `integration.py`;
-  `wk_booking_embed`; and the "Online booking" page. The booking redo removes them (`tasmail/erpnext-infra`, `docs/booking/plan.md`,
-  section 0c: the menu entry becomes a Top Bar Item).
+- No inline `style=` attributes and no inline scripts in the markup the shell emits (header, footer, language button, contact facts and
+  form); use classes in the kit stylesheet (`tests/test_shell_golden.py`). A partner's menu entry is a Website Settings Top Bar Item,
+  never added by the kit.
 - A change to the header, footer, tokens or presets is checked on the assembled site (`kitdemo.erp-crm.org` or a dev bench with Webshop and a
   partner app) AND on a partner page such as `/book` before merge, at 1280 and 375 px, in `uk` and `en`; the screenshots go into a PR
   comment that names the head SHA.

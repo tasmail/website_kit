@@ -433,11 +433,6 @@ def page_tree(lang, key, definitions):
 			page_hero(ids, lang, t["privacy_title"], t["privacy_lead"]),
 			privacy_body(ids, lang),
 		]
-	elif key == "booking":
-		body = [
-			page_hero(ids, lang, t["booking_title"], t["booking_lead"]),
-			section(ids, [raw(ids, call("wk_booking_embed", lang), name="booking")], name="booking"),
-		]
 	else:
 		raise KeyError(key)
 	children = [
