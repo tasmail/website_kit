@@ -1,8 +1,9 @@
 """Contributions of other apps to the site, read from the hook `website_kit_partners`.
 
-A partner app (for example foss_booking) declares `website_kit_partners = "dotted.path.to.function"`; the function takes the
-language (`uk` or `en`) and returns `{"label", "path", ...}` or None. Nothing here imports a partner, and a broken partner never
-reaches a public page: it is logged and skipped. With no partner the result is an empty list and the kit behaves as before.
+A partner app declares `website_kit_partners = "dotted.path.to.function"`; the function takes the language (`uk` or `en`) and
+returns `{"label", "path", "indexable"}` or None. The kit uses the contributions for the sitemap and `llms.txt` only
+(`discovery.py`); the menu is the site's own (a partner adds a Website Settings Top Bar Item). Nothing here imports a partner, and a
+broken partner never reaches a public page: it is logged and skipped. With no partner the result is an empty list.
 """
 
 import frappe
@@ -19,7 +20,7 @@ def log_once(title) -> None:
 
 
 def valid_path(path) -> bool:
-	"""A same-site path: one leading slash (not `//host`), no backslash, no query or anchor (the kit adds `?lang=`)."""
+	"""A same-site path: one leading slash (not `//host`), no backslash, no query or anchor."""
 	return (
 		isinstance(path, str)
 		and path.startswith("/")

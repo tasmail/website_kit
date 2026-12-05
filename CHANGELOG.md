@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.3.6
 
+- The kit no longer adds a menu entry for the booking app and no longer offers it a brand colour: the booking app shows its pages
+  with the site's own header, footer and theme and adds its menu entry as a Website Settings Top Bar Item. The partner entry of an app
+  is used only for the sitemap and `llms.txt` (below). Install together with the booking app release that adds this Top Bar Item;
+  with an older booking app the menu has no booking entry and its pages, mails and prints use its own default colour unless a brand
+  colour is set in its settings.
+- The "Online booking" page of 0.3.5 (`/online-booking`, `/en/online-booking`) is removed. An unedited page is deleted on update; a
+  page the owner edited is kept but unpublished and is named in the note of the Website Kit Settings screen.
+- The contact facts (also in the footer), the contact form and the reCAPTCHA paragraph carry classes of the kit stylesheet instead of
+  inline styles. They look the same, and they keep their look on a page whose security policy forbids inline styles.
 - A site that has the Online Booking app (foss_booking) now lists its booking page for search engines: the page is added to
   `sitemap.xml` and to a new `llms.txt` (a short text index of the site). Both appear only while the owner has opened the site to
   search engines, online booking is on and its page is meant for indexing, and the site's robots rules allow the address. Otherwise

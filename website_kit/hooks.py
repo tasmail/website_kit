@@ -33,8 +33,5 @@ doc_events = {
 	}
 }
 
-# The kit's brand colour for foss_booking (a dotted path to a function returning `#rrggbb` or None); read there with frappe.get_hooks.
-foss_booking_brand_colour = "website_kit.integration.brand_colour"
-
 # A release that Press moves to a site without a migrate (only pages, templates or CSS changed) is caught up here, once per release.
 scheduler_events = {"hourly": ["website_kit.install.heal"]}

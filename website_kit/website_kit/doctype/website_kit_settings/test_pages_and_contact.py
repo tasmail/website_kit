@@ -782,21 +782,20 @@ BOOKING = {"on": False, "indexable": False, "hooked": True}
 
 
 def booking_partner(lang):
-	"""A stand-in for the hook function of foss_booking: nothing while booking is off, else the entry of its pages."""
+	"""A stand-in for the hook function of a partner (the booking app): nothing while booking is off, else the entry of its pages."""
 	if not BOOKING["on"]:
 		return None
-	return {"label": "Online booking", "path": "/book", "indexable": BOOKING["indexable"], "embed": "/book/embed.js"}
+	return {"label": "Online booking", "path": "/book", "indexable": BOOKING["indexable"]}
 
 
 class PartnerTestCase(KitTestCase):
-	"""A site that has foss_booking, with a stand-in for it: no foss_booking app is needed, only its hook."""
+	"""A site with a partner app, with a stand-in for it: no partner app is needed, only its hook."""
 
 	def setUp(self):
 		super().setUp()
 		BOOKING.update(on=False, indexable=False, hooked=True)
 		real = frappe.get_hooks
 		self.patches = [
-			mock.patch.object(sync, "booking_installed", lambda: True),
 			mock.patch(
 				"frappe.get_hooks",
 				lambda hook=None, *a, **k: (
@@ -814,66 +813,78 @@ class PartnerTestCase(KitTestCase):
 		super().tearDown()
 
 
-class TestBookingPage(PartnerTestCase):
-	"""The online booking page of a site that has foss_booking."""
+class TestRemovedBookingPage(PartnerTestCase):
+	"""Release 0.3.6 removes the Online booking page of 0.3.5 (patch `remove_booking_page_0_3_6`), and a partner adds no menu entry."""
 
-	def setUp(self):
-		super().setUp()
-		sync.sync()
+	def old_page(self, name, route, lang):
+		"""A page as 0.3.5 wrote it: created by the sync and recorded in the state with its `modified`."""
+		frappe.flags.in_import = True
+		try:
+			doc = frappe.get_doc(
+				{
+					"doctype": PAGE,
+					"name": name,
+					"page_title": "Online booking",
+					"route": route,
+					"language": lang,
+					"published": 1,
+					"disable_indexing": 1,
+					"blocks": "[]",
+				}
+			).insert(ignore_permissions=True)
+		finally:
+			frappe.flags.in_import = False
+		state = self.page_state()
+		state[f"{PAGE}:{name}"] = {"hash": "0.3.5", "modified": str(doc.modified)}
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps(state, sort_keys=True))
 		frappe.db.commit()
+		return doc
 
-	def test_the_pages_are_written_once_and_are_noindex(self):
-		for name, route, lang in (
-			("wk-booking-uk", "online-booking", "uk"),
-			("wk-booking-en", "en/online-booking", "en"),
-		):
-			self.assertEqual(
-				frappe.db.get_value(PAGE, name, ["route", "language", "published", "disable_indexing"]),
-				(route, lang, 1, 1),
-			)
-		self.assertEqual(sync.sync(), {})
-		self.assertEqual(install.after_app_install("foss_booking"), None)
-		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 2)
+	def test_an_unedited_page_is_deleted_and_an_edited_page_is_kept_and_named(self):
+		from website_kit.patches.v0_3 import remove_booking_page_0_3_6 as patch
 
-	def test_a_site_without_foss_booking_gets_no_booking_page(self):
-		frappe.db.delete(PAGE, {"name": ["like", "wk-booking-%"]})
-		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))
-		with mock.patch.object(sync, "booking_installed", lambda: False):
-			sync.sync()
-			install.after_app_install("foss_booking")
-		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 0)
-		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-%"]}), 9)
-
-	def test_the_route_of_the_booking_pages_is_never_taken(self):
-		frappe.db.delete(PAGE, {"name": ["like", "wk-booking-%"]})
-		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))
-		with mock.patch.object(sync, "_booking_route", lambda: "online-booking"):
-			sync.sync()
+		self.old_page("wk-booking-uk", "online-booking", "uk")
+		edited = self.old_page("wk-booking-en", "en/online-booking", "en")
+		frappe.db.set_value(PAGE, edited.name, "page_title", "Book with us", update_modified=True)
+		frappe.db.commit()
+		self.assertEqual(patch.remove_pages(), {"wk-booking-uk": "deleted", "wk-booking-en": "kept"})
 		self.assertFalse(frappe.db.exists(PAGE, "wk-booking-uk"))
-		self.assertTrue(frappe.db.exists(PAGE, "wk-booking-en"))
+		self.assertEqual(frappe.db.get_value(PAGE, "wk-booking-en", ["published", "page_title"]), (0, "Book with us"))
+		self.assertFalse([key for key in self.page_state() if "wk-booking" in key])
+		self.assertIn("wk-booking-en: the Online booking page", frappe.db.get_single_value(SETTINGS, "pages_note"))
+		self.assertNotIn("wk-booking-uk", frappe.db.get_single_value(SETTINGS, "pages_note"))
+		# a repeat changes nothing; the standard pages are untouched
+		state, note = self.page_state(), frappe.db.get_single_value(SETTINGS, "pages_note")
+		self.assertEqual(patch.remove_pages(), {"wk-booking-en": "kept"})
+		self.assertEqual((self.page_state(), frappe.db.get_single_value(SETTINGS, "pages_note")), (state, note))
+		self.assertEqual(frappe.db.count(PAGE, [["name", "like", "wk-%"], ["name", "not like", "wk-booking-%"]]), 9)
+		self.assertEqual(sync.sync(), {})
 
-	def test_the_page_says_that_booking_is_closed_while_it_is_off(self):
-		for path in ("/online-booking", "/en/online-booking"):
-			status, html, _ = fetch(path)
-			self.assertEqual(status, 200, path)
-			self.assertNotIn("/book/embed.js", html)
-		self.assertIn("Онлайн-запис зараз недоступний", fetch("/online-booking")[1])
-		self.assertIn("Online booking is not available now", fetch("/en/online-booking")[1])
+	def test_a_page_the_kit_did_not_record_is_kept(self):
+		from website_kit.patches.v0_3 import remove_booking_page_0_3_6 as patch
 
-	def test_a_raw_script_is_served_on_the_published_page(self):
-		"""Builder keeps a script of a raw block as it is: this is what the booking frame needs."""
+		self.old_page("wk-booking-uk", "online-booking", "uk")
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps({}))
+		self.assertEqual(patch.remove_pages(), {"wk-booking-uk": "kept"})
+		self.assertEqual(frappe.db.get_value(PAGE, "wk-booking-uk", "published"), 0)
+
+	def test_without_the_page_the_patch_does_nothing(self):
+		from website_kit.patches.v0_3 import remove_booking_page_0_3_6 as patch
+
+		state = self.page_state()
+		self.assertEqual(patch.remove_pages(), {})
+		self.assertEqual(self.page_state(), state)
+
+	def test_the_sync_writes_no_booking_page_and_a_partner_adds_no_menu_entry(self):
 		BOOKING["on"] = True
-		html = fetch("/online-booking")[1]
-		self.assertIn('<script src="/book/embed.js" data-lang="uk"></script>', html)
-		self.assertIn('<noscript><a href="/book?lang=uk">', html)
-		self.assertIn('<script src="/book/embed.js" data-lang="en"></script>', fetch("/en/online-booking")[1])
-
-	def test_a_change_of_the_booking_state_shows_without_clearing_the_cache(self):
-		fetch("/online-booking")
-		BOOKING["on"] = True
-		status, html, headers = fetch("/online-booking", clear=False)
-		self.assertIn("/book/embed.js", html)
-		self.assertNotEqual(headers.get("X-From-Cache"), "True")
+		sync.sync()
+		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 0)
+		self.assertEqual(install.after_app_install("foss_booking"), None)
+		self.assertEqual(frappe.db.count(PAGE, {"name": ["like", "wk-booking-%"]}), 0)
+		for path in ("/", "/about", "/en"):
+			html = fetch(path)[1]
+			self.assertNotIn('href="/book', html, path)
+			self.assertNotIn("online-booking", html, path)
 
 	def test_clearing_the_website_cache_drops_the_cached_builder_pages(self):
 		from frappe.website.utils import clear_website_cache
@@ -884,17 +895,6 @@ class TestBookingPage(PartnerTestCase):
 		)
 		clear_website_cache()
 		self.assertNotEqual(fetch("/about", clear=False)[2].get("X-From-Cache"), "True")
-
-	def test_the_sitemap_lists_the_standard_pages_but_not_the_booking_page(self):
-		self.configure(allow_search_engines=1)
-		html = fetch("/sitemap.xml")[1]
-		self.assertIn("/about</loc>", html, "the sitemap lists no pages at all")
-		self.assertNotIn("online-booking", html)
-		self.assertNotIn("/privacy</loc>", html)
-
-	def test_the_header_does_not_link_the_booking_page(self):
-		for path in ("/", "/about", "/en"):
-			self.assertNotIn("online-booking", fetch(path)[1], path)
 
 
 class TestPartnerDiscovery(PartnerTestCase):

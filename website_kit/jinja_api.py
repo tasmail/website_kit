@@ -9,7 +9,7 @@ cached reads, so a cached page costs nothing at request time.
 import frappe
 import frappe.utils
 
-from . import __version__, contact, partners, runtime
+from . import __version__, contact, runtime
 from .pages import footer, header, markup
 from .pages.content import ROUTES, TEXT, URLS
 from .safe import never_raises
@@ -68,28 +68,10 @@ def wk_privacy_captcha(lang="uk"):
 	if not contact.form_state().render:
 		return ""
 	text = _text(lang)
-	style = 'style="margin:0"'
 	return (
-		f'<div style="display:grid;gap:calc(var(--wk-space-unit) * 1.5)"><h2 {style}>{esc(text["privacy3_title"])}</h2>'
-		f"<p {style}>{esc(text['privacy3_text'])}</p></div>"
+		f'<div class="wk-contact__stack wk-contact__stack--tight"><h2 class="wk-contact__flush">{esc(text["privacy3_title"])}</h2>'
+		f'<p class="wk-contact__flush">{esc(text["privacy3_text"])}</p></div>'
 	)
-
-
-@never_raises
-def wk_booking_embed(lang="uk"):
-	"""The online booking frame of the booking page: the script of the booking app (it adds the frame and sizes it), with a plain link
-	for a browser without scripts; a short note while the booking app offers no page (it is off, or not installed)."""
-	lang = _language(lang)
-	text = _text(lang)
-	for partner in partners.contributions(lang):
-		embed = partner.get("embed")
-		if partners.valid_path(embed):
-			link = f"{esc(partner['path'])}?lang={lang}"
-			return (
-				f'<script src="{esc(embed)}" data-lang="{lang}"></script>'
-				f'<noscript><a href="{link}">{esc(text["booking_open"])}</a></noscript>'
-			)
-	return f'<p style="margin:0">{esc(text["booking_closed"])}</p>'
 
 
 @never_raises
@@ -173,28 +155,7 @@ def _site_items(lang) -> list:
 		for row in rows
 		if not row.parent_label
 	]
-	return _with_partners(shop.visible_menu(items), lang)
-
-
-def _with_partners(items, lang) -> list:
-	"""`items` plus one entry per partner contribution (`partners.contributions`), unless the site already links that path."""
-	taken = {header._path(url) for item in items for url in [item["url"], *(c["url"] for c in item["children"])]}
-	taken.discard("")
-	added = []
-	for partner in partners.contributions(lang):
-		path = header._path(partner["path"])
-		if not path or path in taken:
-			continue
-		taken.add(path)
-		added.append(
-			{
-				"label": frappe._(partner["label"], lang=lang),
-				"url": f"{partner['path']}?lang={lang}",
-				"new_tab": False,
-				"children": [],
-			}
-		)
-	return items + added if added else items
+	return shop.visible_menu(items)
 
 
 def _request_path() -> str:

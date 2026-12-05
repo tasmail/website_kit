@@ -12,8 +12,6 @@ ROUTES = {
 	"about": {"uk": "about", "en": "en/about"},
 	"contact": {"uk": "contact", "en": "en/contact"},
 	"privacy": {"uk": "privacy", "en": "en/privacy"},
-	# Written only on a site that has foss_booking (see `specs.booking_specs`), outside the pinned content lock.
-	"booking": {"uk": "online-booking", "en": "en/online-booking"},
 }
 # Public URL of a page (the root route of the home page is `/`).
 URLS = {
@@ -102,11 +100,6 @@ TEXT = {
 		"privacy4_title": "Строки зберігання та ваші права",
 		"privacy4_text": "Строки зберігання, підстави обробки та порядок звернення щодо ваших даних визначає власник сайту:",
 		"privacy_placeholder_rights": "[строки зберігання, підстави обробки, контакт для запитів]",
-		"booking_title": "Запис онлайн",
-		"booking_description": "Оберіть послугу та зручний час і запишіться онлайн.",
-		"booking_lead": "Оберіть послугу та зручний час і запишіться онлайн.",
-		"booking_closed": "Онлайн-запис зараз недоступний. Скористайтеся контактами на сторінці «Контакти».",
-		"booking_open": "Відкрити сторінку запису",
 	},
 	"en": {
 		"skip": "Skip to content",
@@ -187,10 +180,5 @@ TEXT = {
 		"privacy4_title": "Retention and your rights",
 		"privacy4_text": "The retention period, the legal basis and how to make a request about your data are set by the site owner:",
 		"privacy_placeholder_rights": "[retention period, legal basis, contact for requests]",
-		"booking_title": "Online booking",
-		"booking_description": "Choose a service and a convenient time and book online.",
-		"booking_lead": "Choose a service and a convenient time and book online.",
-		"booking_closed": "Online booking is not available now. Use the contacts on the Contact page.",
-		"booking_open": "Open the booking page",
 	},
 }
