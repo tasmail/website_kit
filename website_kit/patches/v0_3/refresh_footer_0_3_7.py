@@ -6,9 +6,6 @@ runs for this release (see `docs/releasing.md`). Idempotent."""
 
 from frappe.website.utils import clear_website_cache
 
-from website_kit import install
-
 
 def execute():
-	install.after_migrate()
 	clear_website_cache()

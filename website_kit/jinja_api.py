@@ -197,12 +197,17 @@ def wk_header(lang="", hide_login=""):
 def wk_footer(lang=""):
 	"""The content of the footer for the pages that are not made of blocks: the not-found page and the stock footer template, so
 	the footer is the same on every page. The language is the request's when empty; the footer items of Website Settings follow
-	the four links."""
+	the four links, and its copyright and address replace the brand in the last line and add the address paragraph."""
 	lang = _language(lang)
 	info = contact.contact_info()
 	facts = markup.contact_list(TEXT[lang], info, "footer")
 	return footer.inner(
-		lang=lang, brand_html=esc(_brand_text()), facts_html=facts, site_items=_site_items(lang, "footer_items")
+		lang=lang,
+		brand_html=esc(_brand_text()),
+		facts_html=facts,
+		site_items=_site_items(lang, "footer_items"),
+		copyright=frappe.get_website_settings("copyright") or "",
+		address=frappe.get_website_settings("footer_address") or "",
 	)
 
 

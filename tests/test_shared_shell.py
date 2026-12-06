@@ -6,8 +6,11 @@ Builder block tree and the stock template for the same site data and compares th
 change of the shared markup is a new golden file, made on purpose."""
 
 import html
+import importlib
 import json
 import re
+import sys
+import types
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -33,13 +36,13 @@ FOOTER = [
 VOID = {"img", "br", "hr", "input"}
 
 
-def site(kit, lang, footer_items=()):
-	"""The fixed site data of the golden file, with the request in `lang`."""
+def site(kit, lang, footer_items=(), **settings):
+	"""The fixed site data of the golden file, with the request in `lang`; `settings` are more Website Settings values."""
 	frappe = kit.api.frappe
 	frappe.local.lang = lang
 	frappe.local.site = "shop.example"
 	frappe.db.exists = lambda *args: False  # no Builder page: the menu is the site's own items
-	rows = {"top_bar_items": TOP, "footer_items": list(footer_items)}
+	rows = {"top_bar_items": TOP, "footer_items": list(footer_items), **settings}
 	frappe.get_website_settings = lambda key: rows.get(key, "")
 	kit.api.contact.kit_settings = lambda: SimpleNamespace(brand_name="Shop & Co")
 	kit.api.contact.contact_info = lambda: INFO
@@ -136,3 +139,84 @@ def test_the_footer_links_are_underlined_by_the_kit_not_by_the_page():
 	"""Frappe's stock pages reset `a { text-decoration }`, a Builder page keeps the browser's underline: the kit sets it."""
 	css = (TEMPLATES.parent.parent / "public" / "css" / "wk.css").read_text(encoding="utf-8")
 	assert re.search(r"(?m)^\.wk-footer a \{[^}]*text-decoration: underline;", css)
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_a_footer_item_with_children_and_its_own_url_is_a_link(kit, lang):
+	"""The old template linked the parent; without an address of its own it stays a plain label."""
+	parent = SimpleNamespace(label="Legal", url="/legal", open_in_new_tab=1, parent_label="")
+	child = SimpleNamespace(label="Terms", url="/terms", open_in_new_tab=0, parent_label="Legal")
+	site(kit, lang, [parent, child])
+	text = squeeze(stock_html(environment(kit), "wk_footer"))
+	assert (
+		'<li><a href="/legal" target="_blank" rel="noopener">Legal</a><ul class="wk-footer__sub"><li><a href="/terms">Terms</a></li></ul></li>'
+		in text
+	)
+	site(
+		kit,
+		lang,
+		[SimpleNamespace(label="Legal", url="javascript:alert(1)", open_in_new_tab=0, parent_label=""), child],
+	)
+	text = squeeze(stock_html(environment(kit), "wk_footer"))
+	assert (
+		'<li>Legal<ul class="wk-footer__sub"><li><a href="/terms">Terms</a></li></ul></li>' in text
+		and "javascript" not in text
+	)
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_the_copyright_and_the_address_of_website_settings_stay_in_the_footer(kit, lang):
+	env = environment(kit)
+	site(kit, lang, copyright="(c) 2026 Old Name", footer_address="Lviv, Rynok sq. 1")
+	text = squeeze(stock_html(env, "wk_footer"))
+	assert (
+		'<p class="wk-footer__copy">&copy; (c) 2026 Old Name</p><p class="wk-footer__address">Lviv, Rynok sq. 1</p></div>'
+		in text
+	)
+	assert "Shop &amp; Co" not in text
+	assert (
+		squeeze(builder_html(env, sections.notfound_tree()[0]["children"][-1])) == text
+	)  # the not-found page prints the same
+	site(kit, lang)  # not set: the brand name and no address paragraph, as in the golden file
+	text = squeeze(stock_html(env, "wk_footer"))
+	assert '<p class="wk-footer__copy">&copy; Shop &amp; Co</p></div>' in text and "wk-footer__address" not in text
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+def test_the_copyright_and_the_address_are_escaped(kit, lang):
+	site(kit, lang, copyright="<b>{{ 7*7 }} & Co</b>", footer_address='<img src=x onerror="y">{% if 1 %}')
+	text = stock_html(environment(kit), "wk_footer")
+	assert "<b>" not in text and "<img" not in text and "{{" not in text and "{%" not in text
+	assert (
+		"&lt;b&gt;&#123;&#123; 7*7 &#125;&#125; &amp; Co&lt;/b&gt;" in text
+		and "&lt;img src=x onerror=&quot;y&quot;&gt;" in text
+	)
+
+
+def test_the_release_patch_only_clears_the_page_cache():
+	"""The migrate that runs the patch has already run `after_migrate`; the patch must not run it a second time."""
+	calls = []
+	stubs = {
+		"frappe": types.ModuleType("frappe"),
+		"frappe.website": types.ModuleType("frappe.website"),
+		"frappe.website.utils": types.ModuleType("frappe.website.utils"),
+	}
+	stubs["frappe.website.utils"].clear_website_cache = lambda *args: calls.append("clear_website_cache")
+	install = types.ModuleType("website_kit.install")
+	install.after_migrate = lambda: calls.append("after_migrate")
+	saved = {
+		name: sys.modules.get(name)
+		for name in (*stubs, "website_kit.install", "website_kit.patches.v0_3.refresh_footer_0_3_7")
+	}
+	try:
+		sys.modules.update(stubs)
+		sys.modules["website_kit.install"] = install
+		sys.modules.pop("website_kit.patches.v0_3.refresh_footer_0_3_7", None)
+		importlib.import_module("website_kit.patches.v0_3.refresh_footer_0_3_7").execute()
+	finally:
+		for name, module in saved.items():
+			if module is None:
+				sys.modules.pop(name, None)
+			else:
+				sys.modules[name] = module
+	assert calls == ["clear_website_cache"]
