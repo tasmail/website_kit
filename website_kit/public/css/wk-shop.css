@@ -73,12 +73,20 @@ body.wk-shop {
 	padding: calc(var(--wk-space-unit) * 2);
 }
 
+/* Frappe's `.form-control` has no border (it relies on a grey fill), so a field in the page colour was invisible; a select is also
+ * `appearance: none` there and the website draws no arrow of its own, so the browser's arrow comes back. */
 .wk-shop .form-control,
 .wk-shop #search-box {
-	background: var(--wk-color-bg);
+	background-color: var(--wk-color-bg);
+	border: var(--wk-border-width) solid var(--wk-color-border);
 	border-radius: var(--wk-radius-sm);
 	color: var(--wk-color-text);
 }
+
+.wk-shop .form-control:focus,
+.wk-shop #search-box:focus { border-color: var(--wk-color-accent); }
+
+.wk-shop select.form-control { appearance: auto; }
 
 .wk-shop .form-control::placeholder { color: var(--wk-color-muted); opacity: 1; }
 

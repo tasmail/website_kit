@@ -123,3 +123,19 @@ def test_an_empty_product_container_does_not_get_the_card_look():
 	assert rule and "border: 0" in rule.group(1) and "box-shadow: none" in rule.group(1)
 	card = css.index(".wk-shop .list-row,\n.wk-shop .product-container")
 	assert card < css.index(rule.group(0)), "the plain rule must come after the card rule to win"
+
+
+def test_a_form_field_of_the_shop_has_a_border_a_focus_ring_and_a_select_has_its_arrow():
+	"""Frappe's `.form-control` has no border and the fill was the page colour (white on white); a select is `appearance: none` there
+	and the website draws no arrow, so it looked like an empty box."""
+	css = (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8")
+	rule = re.search(r"(?m)^\.wk-shop \.form-control,\n\.wk-shop #search-box \{([^}]*)\}", css)
+	assert rule
+	body = rule.group(1)
+	assert "border: var(--wk-border-width) solid var(--wk-color-border);" in body
+	assert "background-color: var(--wk-color-bg);" in body and not re.search(r"(?m)^\s*background:", body)
+	assert re.search(
+		r"\.wk-shop \.form-control:focus,\n\.wk-shop #search-box:focus \{ border-color: var\(--wk-color-accent\); \}",
+		css,
+	)
+	assert re.search(r"(?m)^\.wk-shop select\.form-control \{ appearance: auto; \}", css)

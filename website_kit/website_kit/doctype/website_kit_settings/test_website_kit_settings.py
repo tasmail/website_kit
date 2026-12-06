@@ -236,17 +236,18 @@ class TestWebsiteKitSettings(TestCase):
 		self.assertTrue(frappe.db.exists("Error Log", {"error": ["like", "%disk full%"]}))
 		apply.apply()  # restores kit_version
 
-	def with_top_bar(self, rows):
-		"""Put these top bar rows into Website Settings for one test and restore the customer's rows afterwards."""
+	def with_top_bar(self, rows, table="top_bar_items"):
+		"""Put these top bar rows (or the footer rows, `table="footer_items"`) into Website Settings for one test and restore the
+		customer's rows afterwards."""
 		website_settings = frappe.get_doc("Website Settings")
 		keep = [
 			{key: row.get(key) for key in ("label", "url", "parent_label", "open_in_new_tab", "right")}
-			for row in website_settings.top_bar_items
+			for row in website_settings.get(table)
 		]
 
 		def put(items):
 			doc = frappe.get_doc("Website Settings")
-			doc.set("top_bar_items", items)
+			doc.set(table, items)
 			doc.save(ignore_permissions=True)
 			if hasattr(frappe.local, "website_settings"):
 				del frappe.local.website_settings
@@ -272,16 +273,15 @@ class TestWebsiteKitSettings(TestCase):
 		self.assertIn(">About us</a>", nav)
 		self.assertNotIn("49", nav)
 		self.assertNotIn("{{", nav)
-		context = {
-			"wk": {"brand_name": "Brand"},
-			"url_prefix": "",
-			"footer_items": [
-				frappe._dict(label="Legal", url="/legal", child_items=[frappe._dict(label="Terms", url="/terms")]),
-			],
-		}
-		footer = frappe.get_doc("Web Template", "WK Footer").render(context)
-		self.assertIn("Legal", footer)
+		self.with_top_bar(
+			[{"label": "Legal", "url": ""}, {"label": "Terms", "url": "/terms", "parent_label": "Legal"}],
+			table="footer_items",
+		)
+		footer = frappe.get_doc("Web Template", "WK Footer").render({"wk": {"brand_name": "Brand"}})
+		self.assertIn("<li>Legal<ul", footer)
 		self.assertIn(">Terms</a>", footer)
+		self.assertIn("wk-footer__links", footer)  # the four links of the shared footer come first
+		self.assertNotIn("{{", footer)
 
 	def test_the_menu_labels_follow_the_language_of_the_header_not_the_request(self):
 		from website_kit import jinja_api
@@ -366,7 +366,6 @@ class TestWebsiteKitSettings(TestCase):
 			"wk": {"brand_name": escape.esc(brand)},
 			"footer_items": [frappe._dict(label="<i>", url="/x")],
 			"copyright": "{{ 7*7 }} & Co",
-			"footer_address": "{% if 1 %}x{% endif %}",
 			"url_prefix": "",
 		}
 		for name in ("WK Navbar", "WK Footer"):

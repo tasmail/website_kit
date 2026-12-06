@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.7
+
+- The footer is the same on every page of the site. The shop, product, cart, quotations, login and booking pages used to show a footer
+  with only the copyright line; they now show the footer of the home page: the four links, your contact details and the copyright
+  line. The footer links added in Website Settings stay and follow the four links on those pages. The copyright text and the
+  address of Website Settings stay as well: the copyright text replaces the brand name in the last line, and the address is shown
+  under it.
+- Form fields on the shop pages (the date field, drop-down lists, text fields and the search box) have a visible border and a focus
+  ring in the site's accent colour, and the drop-down lists show their arrow. Before, the fields had the colour of the page and
+  could not be seen.
+
 ## 0.3.6
 
 - The kit no longer adds a menu entry for the booking app and no longer offers it a brand colour: the booking app shows its pages
