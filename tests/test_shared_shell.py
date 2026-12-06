@@ -130,3 +130,9 @@ def test_the_footer_items_of_website_settings_follow_the_four_links(kit, lang):
 	assert "javascript" not in text and text.index("/privacy") < text.index("/terms")
 	site(kit, lang)
 	assert "/terms" not in squeeze(stock_html(env, "wk_footer"))
+
+
+def test_the_footer_links_are_underlined_by_the_kit_not_by_the_page():
+	"""Frappe's stock pages reset `a { text-decoration }`, a Builder page keeps the browser's underline: the kit sets it."""
+	css = (TEMPLATES.parent.parent / "public" / "css" / "wk.css").read_text(encoding="utf-8")
+	assert re.search(r"(?m)^\.wk-footer a \{[^}]*text-decoration: underline;", css)
