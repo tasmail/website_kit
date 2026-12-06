@@ -207,7 +207,7 @@ def wk_footer(lang=""):
 		facts_html=facts,
 		site_items=_site_items(lang, "footer_items"),
 		copyright=frappe.get_website_settings("copyright") or "",
-		address=frappe.get_website_settings("footer_address") or "",
+		address=frappe.get_website_settings("address") or "",
 	)
 
 

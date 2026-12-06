@@ -34,6 +34,16 @@ FOOTER = [
 	SimpleNamespace(label="Bad", url="javascript:alert(1)", open_in_new_tab=0, parent_label="Partners"),
 ]
 VOID = {"img", "br", "hr", "input"}
+# The fieldnames of the Website Settings doctype that the kit reads. `frappe.get_website_settings(key)` is `doc.get(key)` of that
+# document: a key that is not a field (such as `footer_address`, which exists only in the page context) gives None.
+WEBSITE_SETTINGS_FIELDS = {
+	"address",
+	"app_name",
+	"banner_image",
+	"copyright",
+	"footer_items",
+	"top_bar_items",
+}
 
 
 def site(kit, lang, footer_items=(), **settings):
@@ -43,7 +53,8 @@ def site(kit, lang, footer_items=(), **settings):
 	frappe.local.site = "shop.example"
 	frappe.db.exists = lambda *args: False  # no Builder page: the menu is the site's own items
 	rows = {"top_bar_items": TOP, "footer_items": list(footer_items), **settings}
-	frappe.get_website_settings = lambda key: rows.get(key, "")
+	assert set(rows) <= WEBSITE_SETTINGS_FIELDS, "not a Website Settings field"
+	frappe.get_website_settings = lambda key: rows.get(key) if key in WEBSITE_SETTINGS_FIELDS else None
 	kit.api.contact.kit_settings = lambda: SimpleNamespace(brand_name="Shop & Co")
 	kit.api.contact.contact_info = lambda: INFO
 	kit.api.contact.form_state = lambda: SimpleNamespace(render=True)
@@ -167,7 +178,7 @@ def test_a_footer_item_with_children_and_its_own_url_is_a_link(kit, lang):
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_the_copyright_and_the_address_of_website_settings_stay_in_the_footer(kit, lang):
 	env = environment(kit)
-	site(kit, lang, copyright="(c) 2026 Old Name", footer_address="Lviv, Rynok sq. 1")
+	site(kit, lang, copyright="(c) 2026 Old Name", address="Lviv, Rynok sq. 1")
 	text = squeeze(stock_html(env, "wk_footer"))
 	assert (
 		'<p class="wk-footer__copy">&copy; (c) 2026 Old Name</p><p class="wk-footer__address">Lviv, Rynok sq. 1</p></div>'
@@ -184,7 +195,7 @@ def test_the_copyright_and_the_address_of_website_settings_stay_in_the_footer(ki
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_the_copyright_and_the_address_are_escaped(kit, lang):
-	site(kit, lang, copyright="<b>{{ 7*7 }} & Co</b>", footer_address='<img src=x onerror="y">{% if 1 %}')
+	site(kit, lang, copyright="<b>{{ 7*7 }} & Co</b>", address='<img src=x onerror="y">{% if 1 %}')
 	text = stock_html(environment(kit), "wk_footer")
 	assert "<b>" not in text and "<img" not in text and "{{" not in text and "{%" not in text
 	assert (

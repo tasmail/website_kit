@@ -366,7 +366,6 @@ class TestWebsiteKitSettings(TestCase):
 			"wk": {"brand_name": escape.esc(brand)},
 			"footer_items": [frappe._dict(label="<i>", url="/x")],
 			"copyright": "{{ 7*7 }} & Co",
-			"footer_address": "{% if 1 %}x{% endif %}",
 			"url_prefix": "",
 		}
 		for name in ("WK Navbar", "WK Footer"):
