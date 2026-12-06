@@ -128,12 +128,13 @@ def _published_pages(lang) -> tuple[set, bool, set]:
 	return published, ROUTES["home"][other] in routes, set(routes)
 
 
-def _site_items(lang) -> list:
-	"""The top bar items of Website Settings (one level of children), labels translated into `lang` (the language of the
-	header, not the request's: a Builder page is in the language of its route); the shop entry only while the shop has products."""
+def _site_items(lang, table="top_bar_items") -> list:
+	"""The top bar items (or the footer items, `table="footer_items"`) of Website Settings (one level of children), labels
+	translated into `lang` (the language of the header, not the request's: a Builder page is in the language of its route); the
+	shop entry only while the shop has products."""
 	from . import shop
 
-	rows = frappe.get_website_settings("top_bar_items") or []
+	rows = frappe.get_website_settings(table) or []
 	children = {}
 	for row in rows:
 		if row.parent_label:
@@ -194,11 +195,20 @@ def wk_header(lang="", hide_login=""):
 
 @never_raises
 def wk_footer(lang=""):
-	"""The content of the footer for pages that are not made of blocks (the not-found page); the language is the request's when empty."""
+	"""The content of the footer for the pages that are not made of blocks: the not-found page and the stock footer template, so
+	the footer is the same on every page. The language is the request's when empty; the footer items of Website Settings follow
+	the four links, and its copyright and address replace the brand in the last line and add the address paragraph."""
 	lang = _language(lang)
 	info = contact.contact_info()
 	facts = markup.contact_list(TEXT[lang], info, "footer")
-	return footer.inner(lang=lang, brand_html=esc(_brand_text()), facts_html=facts)
+	return footer.inner(
+		lang=lang,
+		brand_html=esc(_brand_text()),
+		facts_html=facts,
+		site_items=_site_items(lang, "footer_items"),
+		copyright=frappe.get_website_settings("copyright") or "",
+		address=frappe.get_website_settings("footer_address") or "",
+	)
 
 
 @never_raises

@@ -228,7 +228,7 @@ a { color: var(--wk-color-link); }
 	padding-block: calc(var(--wk-space-unit) * 4);
 }
 
-.wk-footer a { color: var(--wk-footer-fg); }
+.wk-footer a { color: var(--wk-footer-fg); text-decoration: underline; } /* Frappe's pages reset the underline that a Builder page keeps */
 
 .wk-footer__links {
 	display: flex;
