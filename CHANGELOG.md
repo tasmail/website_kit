@@ -6,8 +6,8 @@
   with only the copyright line; they now show the footer of the home page: the four links, your contact details and the copyright
   line. The footer links added in Website Settings stay and follow the four links on those pages.
 - Form fields on the shop pages (the date field, drop-down lists, text fields and the search box) have a visible border and a focus
-  ring in the site's accent colour, and the drop-down lists show their arrow again. Before, the fields had the colour of the page
-  and could not be seen.
+  ring in the site's accent colour, and the drop-down lists show their arrow. Before, the fields had the colour of the page and
+  could not be seen.
 
 ## 0.3.6
 

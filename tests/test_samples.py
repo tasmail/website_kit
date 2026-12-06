@@ -125,9 +125,9 @@ def test_an_empty_product_container_does_not_get_the_card_look():
 	assert card < css.index(rule.group(0)), "the plain rule must come after the card rule to win"
 
 
-def test_a_form_field_of_the_shop_has_a_border_a_focus_ring_and_keeps_the_arrow_of_a_select():
-	"""Frappe's `.form-control` has no border and the fill was the page colour (white on white); the `background` shorthand also wiped
-	the arrow Frappe draws as the background image of a select."""
+def test_a_form_field_of_the_shop_has_a_border_a_focus_ring_and_a_select_has_its_arrow():
+	"""Frappe's `.form-control` has no border and the fill was the page colour (white on white); a select is `appearance: none` there
+	and the website draws no arrow, so it looked like an empty box."""
 	css = (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8")
 	rule = re.search(r"(?m)^\.wk-shop \.form-control,\n\.wk-shop #search-box \{([^}]*)\}", css)
 	assert rule
@@ -138,3 +138,4 @@ def test_a_form_field_of_the_shop_has_a_border_a_focus_ring_and_keeps_the_arrow_
 		r"\.wk-shop \.form-control:focus,\n\.wk-shop #search-box:focus \{ border-color: var\(--wk-color-accent\); \}",
 		css,
 	)
+	assert re.search(r"(?m)^\.wk-shop select\.form-control \{ appearance: auto; \}", css)
