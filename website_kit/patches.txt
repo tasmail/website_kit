@@ -12,3 +12,4 @@ website_kit.patches.v0_3.refresh_content_0_3_4
 website_kit.patches.v0_3.refresh_content_0_3_5
 website_kit.patches.v0_3.remove_booking_page_0_3_6
 website_kit.patches.v0_3.refresh_footer_0_3_7
+website_kit.patches.v0_3.samples_buyable_0_3_8

@@ -228,14 +228,19 @@ named `wk-sample-...svg`. They are created in the site language (System Settings
 is tagged and removed with the samples. Samples loaded by an earlier release keep their English group and unit: use *Remove sample
 products*, then *Load sample products* to get the translated ones.
 
+Webshop offers "Add to Cart" ("Add to Quote" while checkout is off) only for an item with a price that is in stock, or for every item
+when the Webshop Settings option "Allow items not in stock" is on. It works out "in stock" only while "Show stock availability" is on,
+and then counts a non-stock item as in stock without a warehouse. With both options off, which is the Webshop default, no item gets the
+button. The samples are non-stock items on purpose (no stock or accounting entries), so *Load sample products* switches "Show stock
+availability" on when both options are still off; the samples then show "In stock". It does not use "Allow items not in stock", which
+would let a stock item be ordered with none left. A site that turned either option on keeps its own value. Release 0.3.8 applies the
+same rule once to a site that already has samples (`patches/v0_3/samples_buyable_0_3_8.py`). *Remove sample products* leaves the
+setting as it is.
+
 ## Known limits of the stock pages
 
 - Webshop's search is a JavaScript call and a POST. A link such as `/all-products?search=mug` is ignored by Webshop; the kit does not
   add that behaviour.
-- A visitor sees no "Add to Cart" or "Add to Quote" button on a sample product. That is Webshop's rule: the button needs a price and
-  either stock or the Webshop Settings option "Allow items not in stock", and the samples are non-stock items on purpose (they leave
-  no stock or accounting entries). The kit does not switch that option on; enable it in Webshop Settings to let visitors add the
-  samples to the cart.
 - The catalogue opens in the grid or list view Webshop chooses (its setting, not the kit's).
 - Page weight on a shop page is the sum of Frappe's and Webshop's own bundles and the kit's files; the kit's part (three stylesheets
   and the inline scripts) is listed in the README.

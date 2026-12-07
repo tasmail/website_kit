@@ -72,6 +72,8 @@ class TestShop(TestCase):
 				"products_per_page": 6,
 				"enable_field_filters": 0,
 				"price_list": "",
+				"show_stock_availability": 0,
+				"allow_items_not_in_stock": 0,
 				**values,
 			},
 		)
@@ -98,6 +100,20 @@ class TestShop(TestCase):
 			(settings.enabled, settings.products_per_page, settings.show_price, settings.price_list), (0, 24, 0, "")
 		)
 		self.assertEqual(len(shop.tagged("Item Price")), len(samples.ITEMS))
+
+	def test_a_sample_is_in_stock_for_webshop_after_loading_and_an_owners_option_is_kept(self):
+		from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
+
+		code = samples.item_code("mug")
+		self.reset_webshop(enabled=1)
+		shop.load_samples()
+		frappe.clear_document_cache("Webshop Settings", "Webshop Settings")
+		self.assertEqual(frappe.db.get_single_value("Webshop Settings", "show_stock_availability"), 1)
+		info = get_product_info_for_website(code, skip_quotation_creation=True).product_info
+		self.assertTrue(info.get("in_stock"))  # the condition of Webshop's Add to Cart button
+		self.reset_webshop(enabled=1, allow_items_not_in_stock=1)
+		shop.load_samples()
+		self.assertEqual(frappe.db.get_single_value("Webshop Settings", "show_stock_availability"), 0)
 
 	def test_loading_samples_with_the_shop_on_and_no_price_list_uses_the_default_list(self):
 		self.reset_webshop(enabled=1)
