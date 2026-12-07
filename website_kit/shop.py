@@ -3,6 +3,10 @@
 Everything here needs ERPNext and Webshop and is called only from the whitelisted methods of `api.py` (System Manager or Website
 Manager). Sample records are non-stock items, so they leave no stock ledger or GL entries, and every record is tagged with the
 custom field `website_kit_sample`; removal deletes exactly the tagged records.
+
+Webshop shows "Add to Cart" only for an item with a price that is in stock, or on any item when "Allow items not in stock" is on. It
+computes "in stock" only while "Show stock availability" is on, and then counts a non-stock item as in stock. With both options at
+their default (off) no item gets the button, so loading the samples turns the stock display on (`allow_adding_samples`).
 """
 
 import os
@@ -228,8 +232,8 @@ def add_menu_entry() -> dict:
 def load_samples() -> dict:
 	"""Create the sample products (idempotent: an existing sample item is left as it is); returns the counts.
 
-	It does not switch the shop on and does not touch Webshop Settings; prices go into the shop's price list, or into the
-	site's default selling price list while the shop has none yet. If anything fails, the picture files already written are
+	It does not switch the shop on; prices go into the shop's price list, or into the site's default selling price list while
+	the shop has none yet. The only Webshop setting it may change is the stock display (see `allow_adding_samples`). If anything fails, the picture files already written are
 	removed from the disk (the database part rolls back).
 	"""
 	_require_shop()
@@ -249,8 +253,26 @@ def load_samples() -> dict:
 			except OSError:
 				pass
 		raise
+	allow_adding_samples()
 	clear_cache()
 	return {"created": created, "samples": len(tagged("Item"))}
+
+
+def allow_adding_samples() -> bool:
+	"""Give the non-stock samples their "Add to Cart" button; True when a setting was changed.
+
+	Webshop offers the button only to an item that is in stock, and it works that out only while "Show stock availability" is on
+	(a non-stock item then counts as in stock, without a warehouse). "Allow items not in stock" would also do, but it lets a
+	stock item be ordered with none left, so the kit does not use it. Both options still off means nobody chose: no item of the
+	shop can be bought, so the stock display is switched on. Either option on is the owner's choice and stays as it is.
+	"""
+	if any(
+		frappe.db.get_single_value(WEBSHOP_SETTINGS, field)
+		for field in ("show_stock_availability", "allow_items_not_in_stock")
+	):
+		return False
+	frappe.db.set_single_value(WEBSHOP_SETTINGS, "show_stock_availability", 1)
+	return True
 
 
 def site_language() -> str:
