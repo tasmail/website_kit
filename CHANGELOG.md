@@ -6,8 +6,8 @@
   product page and on its card in the catalogue. Before, the shop showed no button on them. Loading the sample products now turns on
   "Show stock availability" in the shop settings when neither that option nor "Allow items not in stock" is on yet; the sample
   products then show "In stock". A site that chose either option keeps its choice. Sample products already on a site get the same
-  setting when the site is updated. Your own products are not changed: a product that is kept in stock is still offered only while
-  it is in stock in the shop's warehouse.
+  setting when the site is updated. A product that is kept in stock is still offered only while
+  it is in stock in the shop's warehouse; the shop now shows the stock status on all products.
 
 ## 0.3.7
 

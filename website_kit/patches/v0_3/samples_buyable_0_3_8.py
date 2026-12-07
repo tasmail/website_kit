@@ -10,7 +10,5 @@ from website_kit import shop
 
 def execute():
 	if shop.shop_installed() and shop.tagged("Item"):
-		print(
-			f"Website Kit: samples can be added to the cart: {shop.allow_adding_samples()}"
-		)  # visible in the migrate log
+		shop.allow_adding_samples()
 	clear_website_cache()

@@ -272,7 +272,6 @@ def allow_adding_samples() -> bool:
 	):
 		return False
 	frappe.db.set_single_value(WEBSHOP_SETTINGS, "show_stock_availability", 1)
-	frappe.clear_document_cache(WEBSHOP_SETTINGS, WEBSHOP_SETTINGS)
 	return True
 
 

@@ -233,7 +233,7 @@ when the Webshop Settings option "Allow items not in stock" is on. It works out 
 and then counts a non-stock item as in stock without a warehouse. With both options off, which is the Webshop default, no item gets the
 button. The samples are non-stock items on purpose (no stock or accounting entries), so *Load sample products* switches "Show stock
 availability" on when both options are still off; the samples then show "In stock". It does not use "Allow items not in stock", which
-would let a stock item be ordered with none left. A site that turned either option on keeps its own value. Release 0.3.8 applies the
+would let a stock item be ordered with none left. A site that turned either option on keeps its own value. A stock item is still offered only while it is in stock; the shop now shows the stock status on all products. Release 0.3.8 applies the
 same rule once to a site that already has samples (`patches/v0_3/samples_buyable_0_3_8.py`). *Remove sample products* leaves the
 setting as it is.
 
