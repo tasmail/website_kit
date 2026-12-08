@@ -106,6 +106,27 @@ def test_the_unit_is_tagged_like_every_other_record_the_kit_creates():
 	assert "samples.uom_name" in source and '"stock_uom": "Nos"' not in source
 
 
+def test_the_cart_fits_a_phone_screen_and_only_below_576_px():
+	"""The stock cart row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the total row were wider
+	than a 375 px screen (scrollWidth 446 from 320 to 414 px). The rules that remove the gutters and let the row wrap are in a
+	`max-width: 575.98px` block, so a tablet and a desktop keep the stock layout."""
+	css = re.sub(
+		r"/\*.*?\*/", "", (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8"), flags=re.S
+	)
+	block = re.search(r"@media \(max-width: 575\.98px\) \{(.*?)\n\}", css, flags=re.S)
+	assert block, "no phone block"
+	rules = block.group(1)
+	for needle in (
+		".wk-shop .cart-container .row { margin-inline: 0; }",
+		'.wk-shop .cart-container .row > [class*="col-"] { padding-inline: 0; }',
+		".wk-shop .cart-container .frappe-card { padding: 1rem !important; }",
+		".wk-shop .cart-container .cart-table td .d-flex { flex-wrap: wrap; }",
+		".wk-shop .cart-container .cart-table .cart-items textarea { inline-size: 100%; min-inline-size: 0; }",
+	):
+		assert needle in rules, needle
+	assert "cart-container" not in css.replace(block.group(0), ""), "a cart rule outside the phone block"
+
+
 def test_the_shop_link_colour_does_not_reach_the_header_and_footer():
 	"""`.wk-shop a:not(.btn)` outranks `.wk-menu__link` and `.wk-footer a`, so the menu turned blue on shop pages (and the footer
 	link unreadable on a dark footer); the link colour is scoped to the page content."""
