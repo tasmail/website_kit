@@ -100,8 +100,8 @@ def test_the_language_switch_needs_the_other_home_page():
 
 
 def test_the_account_link_is_the_same_for_every_visitor_and_can_be_hidden():
-	"""Frappe caches a page by path and language only, so the header must not depend on who is signed in: one static link to `/login?redirect-to=/me`,
-	which sends a guest to the login form and a signed-in user on to `/me`."""
+	"""Frappe caches a page by path and language only, so the header must not depend on who is signed in: one static link to `/account`,
+	which decides at request time: the login form for a guest, the Desk for a System User, `/me` for anyone else."""
 	t = content.TEXT["uk"]
 	assert labels(build("uk"))[-1] == (header.ACCOUNT_URL, t["account"])
 	assert "logged_in" not in inspect.signature(header.inner).parameters

@@ -490,6 +490,69 @@ class TestPublicWebsite(KitTestCase):
 		self.assertEqual(int(frappe.db.get_single_value(SETTINGS, "public_website")), 0)
 
 
+class TestAccountRoute(KitTestCase):
+	"""`/account`, the target of the header's account link: each kind of visitor goes to its own place, switch on or off."""
+
+	USERS = {"kit-account-desk@example.com": "System User", "kit-account-portal@example.com": "Website User"}
+
+	def setUp(self):
+		super().setUp()
+		self.saved_builder_home = frappe.db.get_single_value("Builder Settings", "home_page")
+		for email, user_type in self.USERS.items():
+			roles = [{"role": "System Manager"}] if user_type == "System User" else []
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Kit",
+					"user_type": user_type,
+					"send_welcome_email": 0,
+					"roles": roles,
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.commit()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.set_single_value(SETTINGS, "public_website", 1)
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+		frappe.db.set_single_value("Builder Settings", "home_page", self.saved_builder_home)
+		for email in self.USERS:
+			frappe.delete_doc("User", email, force=True, ignore_permissions=True)
+		super().tearDown()
+
+	def where(self, user):
+		"""The address `/account` redirects `user` to (the page module run as that user)."""
+		from website_kit.www import account
+
+		frappe.set_user(user)
+		try:
+			with self.assertRaises(frappe.Redirect) as raised:
+				account.get_context(frappe._dict())
+			self.assertEqual(raised.exception.http_status_code, 302)
+			return frappe.local.flags.redirect_location
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_each_kind_of_user_goes_to_its_own_place_with_the_switch_on_and_off(self):
+		for on in (True, False):
+			self.configure(public_website=1 if on else 0)
+			self.assertEqual(self.where("Guest"), "/login?redirect-to=/account", on)
+			self.assertEqual(self.where("Administrator"), "/app", on)
+			self.assertEqual(self.where("kit-account-desk@example.com"), "/app", on)
+			self.assertEqual(self.where("kit-account-portal@example.com"), "/me", on)
+
+	def test_a_request_for_the_route_is_a_temporary_redirect_that_is_not_cached(self):
+		status, _, headers = fetch("/account")
+		self.assertEqual(status, 302)
+		self.assertTrue(headers["Location"].endswith("/login?redirect-to=/account"), headers["Location"])
+		self.assertIn("no-store", headers["Cache-Control"])
+		self.assertIn("noindex", headers["X-Robots-Tag"])  # a closed site
+
+	def test_the_header_of_a_stock_page_links_to_the_route(self):
+		self.assertIn('href="/account"', fetch("/wk-no-such-page")[1])
+
+
 def specs_hash(name, **changes):
 	spec = next(s for s in specs.all_specs() if s["name"] == name)
 	return blocks.digest({**spec["fields"], **changes})

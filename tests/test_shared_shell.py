@@ -1,7 +1,7 @@
 """The header and the footer are the same markup on every page: a Builder page (blocks that call the kit functions), the stock
 Navbar and Footer web templates (shop, product, cart, quotations, login, booking pages) and the not-found page.
 
-`golden/shared_shell_0_3_7.json` holds the HTML of both, rendered by the code of 0.3.7 with `rendered()` below. The test renders the
+`golden/shared_shell_0_3_9.json` holds the HTML of both, rendered by the code of 0.3.7 (the account link of 0.3.9) with `rendered()` below. The test renders the
 Builder block tree and the stock template for the same site data and compares them with each other and with the golden file; a
 change of the shared markup is a new golden file, made on purpose."""
 
@@ -21,7 +21,7 @@ from website_kit.pages import sections
 from website_kit.pages.content import LANGUAGES
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "website_kit" / "website_kit" / "web_template"
-GOLDEN = Path(__file__).with_name("golden") / "shared_shell_0_3_7.json"
+GOLDEN = Path(__file__).with_name("golden") / "shared_shell_0_3_9.json"
 INFO = {"email": "hello@shop.example", "phone": "+38 (044) 123-45-67", "address": "Kyiv\nKhreshchatyk 1"}
 TOP = [
 	SimpleNamespace(label="Blog", url="/blog", open_in_new_tab=0, parent_label=""),

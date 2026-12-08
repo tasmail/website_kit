@@ -7,6 +7,7 @@
   available at their own addresses, and the header and footer of the shop and the other pages do not change. The change shows at
   once, without a restart. A home page you chose yourself is never replaced or cleared. A site that already has the kit keeps the
   setting on, so nothing changes for it. A new site installs with it on and stays closed to search engines.
+- The "My account" link of the header no longer drops a user who works in the Desk into the customer portal. It leads to a new address, `/account`, which sends a visitor who is not signed in to the sign-in form and back, a user of the Desk to the Desk, and a customer to their account page (`/me`). It works with the "Public website" switch on and off, and the address is closed to search engines. A site that had opened itself to search engines gets the address added to its robots rules when it is updated, unless you wrote those rules yourself.
 ## 0.3.8
 
 - The sample products can be bought: a visitor sees the "Add to Cart" button (or "Add to Quote" while checkout is off) on a sample

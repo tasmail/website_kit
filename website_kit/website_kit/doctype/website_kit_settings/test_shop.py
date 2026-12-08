@@ -488,7 +488,7 @@ class TestShop(TestCase):
 		self.assertIn("wk-header__burger", html)
 		self.assertEqual(html.count('href="/all-products"'), 2)  # the wide menu and the one in the disclosure
 		self.assertEqual(jinja_api.wk_header("uk"), jinja_api.wk_header("uk"))
-		self.assertNotIn("redirect-to", jinja_api.wk_header("uk", "x"))
+		self.assertNotIn('href="/account"', jinja_api.wk_header("uk", "x"))
 
 	def test_status_and_methods(self):
 		self.assertEqual(api.shop_status()["samples"], 0)
