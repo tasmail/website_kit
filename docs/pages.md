@@ -38,7 +38,7 @@ defined in `website_kit/jinja_api.py`); each escapes what it returns, never rais
 | Call | Returns |
 | --- | --- |
 | `wk_head(lang, page)` | stylesheet links, `noindex` while the site is closed, hreflang pairs, Organization JSON-LD when the site is open, the guard client on the Contact page when the form is shown |
-| `wk_header(lang)` | the content of the header: brand, the menu (the kit pages that exist, the Website Settings top bar items, the other language) and one account link (`/login?redirect-to=/me`: a guest gets the login form, a signed-in user is sent on to `/me`; the same for every visitor, because Frappe caches pages by path and language only); the stock navbar calls the same function, so every page shows the same menu (see `docs/theming.md`) |
+| `wk_header(lang)` | the content of the header: brand, the menu (the kit pages that exist, the Website Settings top bar items, the other language) and one account link (`/account`, the same for every visitor because Frappe caches pages by path and language only; the route decides per request, see `website_kit/account.py`: a guest goes to `/login?redirect-to=/account` and comes back, a Website User goes to `/me`, every other user to the Desk: Frappe's default path, else `/app`); the stock navbar calls the same function, so every page shows the same menu (see `docs/theming.md`) |
 | `wk_footer(lang)`, `wk_text(key)`, `wk_url(key)` | the footer content (also the content of the stock footer template, so the footer is the same on every page; the Website Settings footer items follow the four links, its copyright text replaces the brand name in the last line and its address is shown under it), one text and one page URL in the language of the request |
 | `wk_brand(lang)` | the brand name (Settings, else the app name of Website Settings, else the site name) |
 | `wk_contact_list(lang, variant)` | the e-mail, phone and address entered in Website Kit Settings, as a list |
@@ -161,6 +161,29 @@ change. Keep the block ids of a component stable across releases: the instances 
 
 The home route is written to `Website Settings.home_page` and `Builder Settings.home_page` once, only where they are empty; a
 customer who clears the field later is not overruled.
+
+### The "Public website" switch
+
+`Website Kit Settings.public_website` (Check, default on) decides whether the kit owns the home route of `/`. `pages/sync.py` reads it
+(`public_website_on`) from the row of `tabSingles` itself, because `get_single_value` reads a Check that was never stored as 0; no
+row (a site from before 0.3.9 that the patch has not reached) counts as on.
+
+- On: `set_home_page` writes the home route as above. `after_install`, `after_migrate` and the hourly `heal` reach it through `sync()`.
+- Off: `set_home_page` writes nothing, and `/` is released: it shows what Frappe shows without a kit home page (the login page for a
+  guest, or the home page the site or the customer set). Only the home route of `/` is released: the kit's Home, About, Contact and
+  Privacy pages stay published at their own routes (the Ukrainian Home page at `/home`) and stay in the menu and the footer. The
+  header and footer are not touched: the stock pages (shop, login, 404) and the pages of other apps render in the kit shell,
+  whatever the switch says.
+- A change of the switch in the Desk runs `sync.follow_switch` from `on_update`: on writes the home route where the fields are
+  empty (and records the once-marker `_home`: `set` when the kit wrote the route, `skipped` when the sync found every field filled by the customer); off removes it from the two fields only where they hold exactly the kit's route AND
+  the marker says the kit wrote it (a home page the customer chose, or their own page with the route `home`, stays), and drops the
+  marker. Both then clear the website cache, which also drops Frappe's cached home page, so no restart is needed.
+- The patch `public_website_0_3_9` stores the switch as on for a site that has none stored, so a site that had the kit before 0.3.9
+  keeps its home page. The default of the field does the same for a new install.
+
+Known limits with the switch off, left as they are: the menu entry "Home", the brand link and the kit's language button name `/` as
+the home page, so they lead to the site's own home (the login page for a guest), and the hreflang pairs of the Home pages name `/`
+as the Ukrainian alternate of `/en` although the Ukrainian Home page is then at `/home`.
 
 ## Measured (Frappe 15.128.0, Builder 1.36.6, preset `clear`)
 

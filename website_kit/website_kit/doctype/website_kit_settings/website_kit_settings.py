@@ -78,6 +78,11 @@ class WebsiteKitSettings(Document):
 		apply.apply(self, previous_email=previous.contact_email if previous else None)
 		if not self.flags.keep_draft:
 			apply.discard_draft()
+		if previous is not None:
+			from website_kit.pages import policy, sync
+
+			if policy.switch_is_on(previous.public_website) != policy.switch_is_on(self.public_website):
+				sync.follow_switch()  # also clears the website cache
 		if previous is None or any(previous.get(field) != self.get(field) for field in PUBLIC_FIELDS):
 			from frappe.website.utils import clear_website_cache
 

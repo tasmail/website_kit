@@ -70,10 +70,14 @@ def rendered(kit) -> dict:
 	return out
 
 
+# 0.3.9: the account link leads to `/account`, which decides per request (docs/pages.md); nothing else of the markup changed.
+ACCOUNT_LINK = ('href="/login?redirect-to=/me"', 'href="/account"')
+
+
 def to_classes(html) -> str:
 	for before, after in STYLE_TO_CLASS:
 		html = html.replace(before, after)
-	return html
+	return html.replace(*ACCOUNT_LINK)
 
 
 def test_the_shell_markup_is_the_old_one_with_classes_for_the_inline_styles(kit):
@@ -82,9 +86,9 @@ def test_the_shell_markup_is_the_old_one_with_classes_for_the_inline_styles(kit)
 	assert sorted(now) == sorted(golden)
 	for name, html in golden.items():
 		assert now[name] == to_classes(html), name
-	# The header and the footer links never carried a style: byte-identical.
+	# The header and the footer links never carried a style: byte-identical (the account link apart).
 	for name in ("header_uk", "header_en"):
-		assert now[name] == golden[name], name
+		assert now[name] == golden[name].replace(*ACCOUNT_LINK), name
 	assert any("style=" in html for html in golden.values()), "the golden file must hold the old markup"
 
 

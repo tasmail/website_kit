@@ -17,6 +17,7 @@ except ImportError:  # Frappe 15
 
 from website_kit import contact, install
 from website_kit.pages import blocks, policy, specs, sync
+from website_kit.pages.content import TEXT
 
 SETTINGS = "Website Kit Settings"
 PAGE = "Builder Page"
@@ -24,6 +25,7 @@ EMAIL = "owner@example.com"
 SITE_KEY = "6Lc" + "a" * 37
 SECRET = "s" * 40
 UK_PAGES = ("/", "/about", "/contact", "/privacy")
+HOME_MARK = TEXT["uk"]["home_cta_primary"]  # the button of the Home page; no stock page has it
 
 
 V15_ONLY = unittest.skipIf(
@@ -382,6 +384,211 @@ class TestUpgradePolicy(KitTestCase):
 		self.assertEqual(frappe.db.get_single_value("Website Settings", "home_page"), "my-home")
 		frappe.db.set_single_value("Website Settings", "home_page", "home")
 		frappe.db.set_single_value("Builder Settings", "home_page", "home")
+
+
+class TestPublicWebsite(KitTestCase):
+	"""The "Public website" switch: on is the install default, off gives `/` back to the site, a change shows at once."""
+
+	def setUp(self):
+		super().setUp()
+		self.saved_builder_home = frappe.db.get_single_value("Builder Settings", "home_page")
+		# `reset_pages` of the earlier tests wipes the state while the fields hold `home`, which the sync reads as the customer's: a site
+		# where the kit wrote the route has the marker, so these tests start from that.
+		state = {**self.page_state(), "_home": policy.HOME_SET}
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps(state))
+		frappe.db.commit()
+
+	def tearDown(self):
+		frappe.db.set_single_value(SETTINGS, "public_website", 1)  # no on_update: the home page is put back below
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+		frappe.db.set_single_value("Builder Settings", "home_page", self.saved_builder_home)
+		super().tearDown()
+
+	def kit_home(self, html):
+		"""The kit's Home page (a stock page also has the `wk-main` anchor, so that is no mark): the text of its call-to-action."""
+		return HOME_MARK in html
+
+	def homes(self):
+		return (
+			frappe.db.get_single_value("Website Settings", "home_page") or "",
+			frappe.db.get_single_value("Builder Settings", "home_page") or "",
+		)
+
+	def switch(self, on):
+		self.configure(public_website=1 if on else 0)
+
+	def test_a_new_install_has_the_switch_on_and_the_kit_home_page_at_the_root(self):
+		self.assertEqual(frappe.get_meta(SETTINGS).get_field("public_website").default, "1")
+		self.assertTrue(frappe.db.get_single_value(SETTINGS, "public_website"))
+		self.assertEqual(self.homes(), ("home", "home"))
+		status, html, _ = fetch("/")
+		self.assertEqual(status, 200)
+		self.assertTrue(self.kit_home(html))
+
+	def test_off_gives_the_root_back_to_the_login_page_and_keeps_the_pages(self):
+		self.switch(False)
+		self.assertEqual(self.homes(), ("", ""))
+		status, html, _ = fetch("/")
+		self.assertEqual(status, 200)
+		self.assertFalse(self.kit_home(html))
+		self.assertIn("for-login", html)
+		self.assertTrue(frappe.db.exists(PAGE, {"route": "home", "published": 1}))
+		for path in ("/home", "/about", "/contact", "/en"):
+			status, html, _ = fetch(path)
+			self.assertEqual(status, 200, path)
+			self.assertIn('id="wk-main"', html, path)
+		self.assertTrue(self.kit_home(fetch("/home")[1]))
+
+	def test_off_keeps_the_header_and_the_footer_of_the_stock_pages(self):
+		self.switch(False)
+		# The login page is asserted on Frappe 15 only (the Frappe 16 job is best effort and was not checked for this page).
+		for path in ("/login", "/wk-no-such-page") if frappe.__version__.startswith("15.") else ("/wk-no-such-page",):
+			html = fetch(path)[1]
+			self.assertIn('class="wk-header"', html, path)
+			self.assertIn('class="wk-footer"', html, path)
+
+	def test_on_again_writes_the_home_page_where_it_is_empty(self):
+		self.switch(False)
+		self.switch(True)
+		self.assertEqual(self.homes(), ("home", "home"))
+		self.assertTrue(self.kit_home(fetch("/")[1]))
+		self.assertEqual(self.page_state().get("_home"), "set")
+
+	def test_a_change_shows_at_once_although_the_pages_were_cached(self):
+		self.assertTrue(self.kit_home(fetch("/")[1]))
+		self.assertTrue(self.kit_home(fetch("/", clear=False)[1]))  # the cached copy
+		self.switch(False)
+		self.assertFalse(self.kit_home(fetch("/", clear=False)[1]))
+		self.switch(True)
+		self.assertTrue(self.kit_home(fetch("/", clear=False)[1]))
+
+	def test_the_customers_own_home_page_is_never_cleared_or_replaced(self):
+		frappe.db.set_single_value("Website Settings", "home_page", "my-home")
+		frappe.db.set_single_value("Builder Settings", "home_page", "my-home")
+		self.switch(False)
+		self.assertEqual(self.homes(), ("my-home", "my-home"))
+		self.switch(True)
+		self.assertEqual(self.homes(), ("my-home", "my-home"))
+
+	def test_a_page_of_the_customer_with_the_route_home_is_not_cleared(self):
+		state = {
+			key: value for key, value in self.page_state().items() if key != "_home"
+		}  # the kit did not write the route
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps(state))
+		frappe.db.commit()
+		self.switch(False)
+		self.assertEqual(self.homes(), ("home", "home"))
+
+	def test_a_home_page_the_customer_had_before_the_kit_is_not_cleared_by_the_switch(self):
+		"""The customer's Website Settings holds `home` and Builder Settings another page: the sync writes nothing, so it records no
+		claim on the route, and turning the switch off leaves the customer's `home` where it is."""
+		frappe.db.set_single_value("Website Settings", "home_page", "home")
+		frappe.db.set_single_value("Builder Settings", "home_page", "my-home")
+		state = {key: value for key, value in self.page_state().items() if key != "_home"}
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps(state))
+		frappe.db.commit()
+		sync.sync()
+		self.assertEqual(self.page_state().get("_home"), policy.HOME_SKIPPED)
+		self.switch(False)
+		self.assertEqual(self.homes(), ("home", "my-home"))
+
+	def test_install_and_migrate_honour_the_switch(self):
+		self.switch(False)
+		self.reset_pages()
+		frappe.db.set_single_value("Website Settings", "home_page", "")
+		frappe.db.set_single_value("Builder Settings", "home_page", "")
+		frappe.db.commit()
+		install.after_install()
+		install.after_migrate()
+		self.assertTrue(frappe.db.exists(PAGE, {"route": "home", "published": 1}))  # the pages are written
+		self.assertEqual(self.homes(), ("", ""))
+		self.assertNotIn("_home", self.page_state())
+		self.switch(True)
+		self.assertEqual(self.homes(), ("home", "home"))
+
+	def test_the_patch_stores_the_switch_as_on_for_a_site_that_had_the_kit_before(self):
+		from website_kit.patches.v0_3 import public_website_0_3_9
+
+		frappe.db.sql("delete from `tabSingles` where doctype=%s and field='public_website'", SETTINGS)
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+		public_website_0_3_9.execute()
+		self.assertEqual(int(frappe.db.get_single_value(SETTINGS, "public_website")), 1)
+		frappe.db.set_single_value(SETTINGS, "public_website", 0)
+		public_website_0_3_9.execute()  # a stored choice stays
+		self.assertEqual(int(frappe.db.get_single_value(SETTINGS, "public_website")), 0)
+
+
+class TestAccountRoute(KitTestCase):
+	"""`/account`, the target of the header's account link: each kind of visitor goes to its own place, switch on or off."""
+
+	USERS = {"kit-account-desk@example.com": "System User", "kit-account-portal@example.com": "Website User"}
+
+	def setUp(self):
+		super().setUp()
+		self.saved_builder_home = frappe.db.get_single_value("Builder Settings", "home_page")
+		for email, user_type in self.USERS.items():
+			roles = [{"role": "System Manager"}] if user_type == "System User" else []
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Kit",
+					"user_type": user_type,
+					"send_welcome_email": 0,
+					"roles": roles,
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.commit()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.set_single_value(SETTINGS, "public_website", 1)
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
+		frappe.db.set_single_value("Builder Settings", "home_page", self.saved_builder_home)
+		for email in self.USERS:
+			frappe.delete_doc("User", email, force=True, ignore_permissions=True)
+		super().tearDown()
+
+	def where(self, user):
+		"""The address `/account` redirects `user` to (the page module run as that user)."""
+		from website_kit.www import account
+
+		frappe.set_user(user)
+		try:
+			with self.assertRaises(frappe.Redirect) as raised:
+				account.get_context(frappe._dict())
+			self.assertEqual(raised.exception.http_status_code, 302)
+			return frappe.local.flags.redirect_location
+		finally:
+			frappe.set_user("Administrator")
+
+	def desk(self, user):
+		"""Where Frappe's own login sends a user of the Desk: its default path (an app's route, or `/apps`), else `/app`."""
+		from frappe.apps import get_default_path
+
+		frappe.set_user(user)
+		try:
+			return get_default_path() or "/app"
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_each_kind_of_user_goes_to_its_own_place_with_the_switch_on_and_off(self):
+		for on in (True, False):
+			self.configure(public_website=1 if on else 0)
+			self.assertEqual(self.where("Guest"), "/login?redirect-to=/account", on)
+			for user in ("Administrator", "kit-account-desk@example.com"):
+				self.assertEqual(self.where(user), self.desk(user), (user, on))
+			self.assertEqual(self.where("kit-account-portal@example.com"), "/me", on)
+
+	def test_a_request_for_the_route_is_a_temporary_redirect_that_is_not_cached(self):
+		status, _, headers = fetch("/account")
+		self.assertEqual(status, 302)
+		self.assertTrue(headers["Location"].endswith("/login?redirect-to=/account"), headers["Location"])
+		self.assertIn("no-store", headers["Cache-Control"])
+		self.assertIn("noindex", headers["X-Robots-Tag"])  # a closed site
+
+	def test_the_header_of_a_stock_page_links_to_the_route(self):
+		self.assertIn('href="/account"', fetch("/wk-no-such-page")[1])
 
 
 def specs_hash(name, **changes):

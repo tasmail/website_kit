@@ -341,7 +341,7 @@ def assert_upgraded() -> None:
 		return response, response.get_data(as_text=True)
 
 	response, body = get("/about")
-	assert response.status_code == 200 and "redirect-to=/me" in body, "a Builder page does not show the new header"
+	assert response.status_code == 200 and 'href="/account"' in body, "a Builder page does not show the new header"
 	assert len(re.findall(r'class="wk-header__nav ', body)) == 2, "the header is not the new one"
 	response, body = get("/wk-upgrade-check-no-such-page")
 	assert response.status_code == 404, f"a miss answered {response.status_code}"

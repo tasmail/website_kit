@@ -15,8 +15,10 @@ from ..theme.escape import esc, safe_url
 from .content import ROUTES, TEXT, URLS
 
 KIT_PAGES = (("home", "menu_home"), ("about", "menu_about"), ("contact", "menu_contact"))
-# One link for every visitor: a guest gets the login form, a signed-in user is sent on to `/me` by Frappe (verified on 15.128.0).
-ACCOUNT_URL = "/login?redirect-to=/me"
+# One link for every visitor (Frappe caches pages by path and language, so it cannot depend on who is signed in). The route `/account`
+# (`www/account.py`, `account.py`) decides at request time: a guest gets the login form and comes back, a Website User goes to `/me`,
+# every other user to the Desk (Frappe's default path, else `/app`).
+ACCOUNT_URL = "/account"
 KIT_KEYS = tuple(key for key, _ in KIT_PAGES)
 LINK_PREFIXES = ("http://", "https://", "mailto:", "tel:")
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")

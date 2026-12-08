@@ -78,7 +78,7 @@ try {
 			}
 			expected = await menuLinks(reference);
 			check(expected && expected.length >= 4, `${size.width}px ${builder}: the menu has ${expected ? expected.length : 0} links (home, about, contact, language, account expected)`);
-			check(expected && expected.some(([href]) => href === "/login?redirect-to=/me"), `${size.width}px ${builder}: no account link`);
+			check(expected && expected.some(([href]) => href === "/account"), `${size.width}px ${builder}: no account link`);
 			if (phone && expected && (await reference.$(".wk-header__burger"))) {
 				// Keyboard: Tab from the burger visits every link of the open menu, in order.
 				await reference.focus(".wk-header__burger");
@@ -101,7 +101,7 @@ try {
 				// The stock page shows the language Frappe picked for the request (Frappe 16 ignores Accept-Language for a guest, and
 				// `<html lang>` is the site language on 15): it must equal the Builder menu of one of the two languages, link for link.
 				// The login page itself has no account link (Frappe's `hide_login`); everything else must match.
-				const wanted = Object.values(refs).map((menu) => withoutSwitch(path === "/login" ? menu.filter(([href]) => href !== "/login?redirect-to=/me") : menu));
+				const wanted = Object.values(refs).map((menu) => withoutSwitch(path === "/login" ? menu.filter(([href]) => href !== "/account") : menu));
 				check(wanted.some((menu) => JSON.stringify(menu) === JSON.stringify(withoutSwitch(got))), `${size.width}px ${path} (${lang}): menu ${JSON.stringify(got)} matches no Builder menu ${JSON.stringify(wanted)}`);
 				const button = got.filter(isSwitch);
 				check(button.length === 1 && /^\?_lang=(uk|en)$/.test(button[0][0]), `${size.width}px ${path} (${lang}): the language button leads to ${JSON.stringify(button)}, not to ?_lang= of the same page`);

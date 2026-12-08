@@ -41,7 +41,12 @@ What exists:
   phone instead. A release updates a page the customer did not touch and writes a draft next to one that was edited.
   See [docs/pages.md](docs/pages.md).
 
-What does not exist yet: the "Public website" switch, and any deployment. These are planned in the analysis `docs/site-default-theme-analysis.md` of `tasmail/erpnext-infra`.
+- The "Public website" switch in `Website Kit Settings` (on by default). On: the home page of the site (`/`) is the kit's Home page,
+  where the site has no home page of its own. Off: the home route of `/` is released (the login page for a guest, or the home page the site has); the kit's Home, About, Contact
+  and Privacy pages stay published at their own addresses and in the menu and footer, and the header and footer on the shop, login and
+  other pages of the site do not change.
+  Turning it on or off in the settings takes effect at once, without a restart. A home page the customer chose is never replaced
+  or cleared. A site that had the kit before 0.3.9 gets the switch on, so nothing changes for it. See [docs/pages.md](docs/pages.md).
 
 Public pages keep Frappe's prebuilt `website.bundle.css` and add `wk.css` and the generated `wk-theme.css` (and `wk-shop.css` on shop pages). Measured on a Frappe 15.128.0 bench (raw / gzip): `wk.css` 10.6 KB / 2.7 KB, `wk-theme.css` of the `clear` preset 3.2 KB / 1.0 KB, `wk-shop.css` 4.6 KB / 1.7 KB; the three together are 5.4 KB gzip on a shop page (release 0.3.0: 4.4 KB). The stock navbar also writes two inline scripts into the page: the file-uploader guard (0.55 KB raw, 0.3 KB gzip, on every stock page) and, on shop pages in a language other than English, the Webshop strings (3.0 KB raw, 1.3 KB gzip for Ukrainian). The rest of a stock page, the 330 KB of HTML with its icon sprites included, is Frappe's and Webshop's own. The CI job prints the sizes of the first two files on every run.
 
@@ -63,7 +68,7 @@ Builder is needed for the pages and `frappe_guard` for the contact form; the the
 guard) before the kit, or later: the kit writes its pages when Builder appears.
 
 Installing sets the `clear` preset, writes the theme file, assigns the Navbar and Footer templates in Website Settings (only
-where the site has the Frappe defaults; the Website Theme stays the stock `Standard` one, and a site that an older release had moved to the retired `Website Kit` theme is moved back by `bench migrate`), and closes the site to search engines. Installing again, or running `bench migrate`,
+where the site has the Frappe defaults; the Website Theme stays the stock `Standard` one, and a site that an older release had moved to the retired `Website Kit` theme is moved back by `bench migrate`), closes the site to search engines and, with the "Public website" switch on (the default), makes the kit's Home page the home page of the site. Installing again, or running `bench migrate`,
 changes nothing that the customer set.
 
 ## Development

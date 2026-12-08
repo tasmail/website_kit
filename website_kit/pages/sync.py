@@ -177,7 +177,7 @@ def sync() -> dict:
 		home = set_home_page()
 		if home is not None:
 			changes.update(home)
-			state["_home"] = "set"
+			state["_home"] = policy.home_marker(home)
 			if _save(STATE_FIELD, json.dumps(state, sort_keys=True)):
 				changes["pages_state"] = "recorded"
 	if changes:
@@ -187,13 +187,27 @@ def sync() -> dict:
 	return changes
 
 
-def set_home_page() -> dict | None:
-	"""Point `/` at the Ukrainian home page where the customer has not chosen a home page; `None` while the page is missing.
+def public_website_on() -> bool:
+	"""The "Public website" switch as stored. `get_single_value` reads a Check that was never stored as 0, so the row of `tabSingles` is
+	read itself: no row (a site from before 0.3.9 that the patch has not reached yet) counts as on."""
+	rows = frappe.db.sql("select value from `tabSingles` where doctype=%s and field='public_website'", SETTINGS)
+	return policy.switch_is_on(rows[0][0] if rows else None)
 
-	It runs once (the caller records it): a customer who clears the field later is not overruled on the next migrate.
+
+def _set_home(doctype: str, value: str) -> None:
+	"""Write a home page field without the document's own check: Website Settings blanks a home page it cannot resolve at that moment
+	(a stale route cache after a switch), and the caller clears the website cache right after."""
+	frappe.db.set_single_value(doctype, "home_page", value)  # also clears the document cache
+
+
+def set_home_page() -> dict | None:
+	"""Point `/` at the Ukrainian home page where the customer has not chosen a home page; `None` while the page is missing or the
+	"Public website" switch is off.
+
+	The sync runs it once (it records the marker): a customer who clears the field later is not overruled on the next migrate.
 	"""
 	home = specs.ROUTES_HOME
-	if not frappe.db.exists(PAGE, {"route": home, "published": 1}):
+	if not public_website_on() or not frappe.db.exists(PAGE, {"route": home, "published": 1}):
 		return None
 	changes = policy.home_page_changes(
 		frappe.db.get_single_value("Website Settings", "home_page"),
@@ -201,9 +215,47 @@ def set_home_page() -> dict | None:
 		home,
 	)
 	if "website_settings.home_page" in changes:
-		website_settings = frappe.get_doc("Website Settings")
-		website_settings.home_page = home
-		website_settings.save(ignore_permissions=True)
+		_set_home("Website Settings", home)
 	if "builder_settings.home_page" in changes:
-		frappe.db.set_single_value("Builder Settings", "home_page", home)
+		_set_home("Builder Settings", home)
+	return changes
+
+
+def clear_home_page() -> dict:
+	"""Release the home route of `/`: take it out of the home page fields where the kit wrote it, so `/` shows what the site shows
+	without a home page of the kit (the sign-in page for a guest, or the home page the site has). The pages stay published at their own
+	routes. Not cleared: a field with any other value, and any value the kit did not write (the once-marker `_home`)."""
+	home = specs.ROUTES_HOME
+	builder = builder_ready()
+	state = _load_state()
+	changes = policy.home_page_clears(
+		frappe.db.get_single_value("Website Settings", "home_page"),
+		frappe.db.get_single_value("Builder Settings", "home_page") if builder else "",
+		home,
+		state.get("_home") == policy.HOME_SET,
+	)
+	if "website_settings.home_page" in changes:
+		_set_home("Website Settings", "")
+	if "builder_settings.home_page" in changes:
+		_set_home("Builder Settings", "")
+	if state.pop("_home", None):  # the kit no longer holds the home route: turning the switch on writes it again
+		_save(STATE_FIELD, json.dumps(state, sort_keys=True))
+	return changes
+
+
+def follow_switch() -> dict:
+	"""Bring the home page in line with the "Public website" switch after the customer changed it, and clear the website cache so that
+	the change shows without a restart. Turning it on again writes the home route where the fields are empty, as at install."""
+	if public_website_on():
+		changes = set_home_page() or {}
+		if changes:
+			state = _load_state()
+			state["_home"] = policy.HOME_SET
+			_save(STATE_FIELD, json.dumps(state, sort_keys=True))
+	else:
+		changes = clear_home_page()
+	if changes:
+		from frappe.website.utils import clear_website_cache
+
+		clear_website_cache()
 	return changes

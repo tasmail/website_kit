@@ -6,9 +6,14 @@ Pure functions (no Frappe import). `runtime.py` applies them to every response, 
 NOINDEX = "noindex, nofollow"
 ROBOTS_CLOSED = "User-agent: *\nDisallow: /\n"
 # Service routes are never for a crawler, even when the owner opens the site.
-SERVICE_PATHS = ("/app", "/api/", "/login", "/me", "/cart", "/orders", "/update-password")
+# `$` ends the pattern: only the address `/account` itself, not a page such as `/accounting`.
+SERVICE_PATHS = ("/app", "/api/", "/login", "/me", "/account$", "/cart", "/orders", "/update-password")
 ROBOTS_OPEN = "User-agent: *\n" + "".join(f"Disallow: {path}\n" for path in SERVICE_PATHS)
-GENERATED_ROBOTS = (ROBOTS_CLOSED, ROBOTS_OPEN)
+# The open text of releases before 0.3.9 (no `/account`): still a text the kit wrote, so it is brought up to date, never kept as the customer's.
+ROBOTS_OPEN_BEFORE_0_3_9 = "User-agent: *\n" + "".join(
+	f"Disallow: {path}\n" for path in SERVICE_PATHS if path != "/account$"
+)
+GENERATED_ROBOTS = (ROBOTS_CLOSED, ROBOTS_OPEN, ROBOTS_OPEN_BEFORE_0_3_9)
 
 
 def robots_txt(allow_search_engines) -> str:
