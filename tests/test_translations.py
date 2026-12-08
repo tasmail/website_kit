@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from website_kit import stockpage
+from website_kit import samples, stockpage
 from website_kit.theme import contrast
 
 PKG = Path(__file__).resolve().parent.parent / "website_kit"
@@ -85,6 +85,7 @@ def test_no_dead_rows():
 				| sources_in_data()
 				| sources_of_stock_pages()
 				| sources_of_webshop_scripts()
+				| {samples.UOM}
 			)
 		)
 		== []
@@ -125,6 +126,7 @@ def test_no_row_overrides_an_existing_translation_site_wide():
 
 def test_context_rows_are_the_kits_own_wordings_only():
 	assert sorted((row[2], row[0]) for row in ROWS if len(row) > 2 and row[2]) == [
+		("Shop unit", "Nos"),
 		("Webshop page", "Email"),
 		("Webshop page", "Full Name"),
 		("Webshop page", "Message"),
@@ -178,7 +180,9 @@ def test_every_context_row_is_asked_for_with_that_context_and_the_other_way_roun
 	# The `Webshop page` rows are asked for by the server (stockpage.translated), for the strings of Webshop's scripts.
 	shop = {(source, stockpage.CONTEXT) for source in sources_of_webshop_scripts()}
 	assert {row for row in rows if row[1] == stockpage.CONTEXT} <= shop
-	rows = {row for row in rows if row[1] != stockpage.CONTEXT}
+	# The `Shop unit` row is asked for by the server for the unit of a sample product (runtime.translate_sample_unit).
+	assert {row for row in rows if row[1] == stockpage.UNIT_CONTEXT} == {(samples.UOM, stockpage.UNIT_CONTEXT)}
+	rows = {row for row in rows if row[1] not in (stockpage.CONTEXT, stockpage.UNIT_CONTEXT)}
 	assert sorted(rows - (direct | presets)) == []
 	assert sorted(direct - rows) == []
 	assert direct, "the extractor found no context call"

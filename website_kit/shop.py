@@ -287,7 +287,7 @@ def tag_fields_exist() -> bool:
 def _create_samples(price_list: str, written: list) -> int:
 	tag = {samples.TAG_FIELD: 1}
 	lang = site_language()
-	group, uom = samples.group_name(lang), samples.uom_name(lang)
+	group, uom = samples.group_name(lang), samples.UOM
 	# A group or unit that already exists (the customer's own, or ERPNext's) is used as it is and never tagged, so removal leaves it.
 	if not frappe.db.exists("Item Group", group):
 		frappe.get_doc(

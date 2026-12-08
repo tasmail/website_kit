@@ -224,9 +224,11 @@ the Builder pages is zero script files. Activating the burger again closes it.
 
 Sample products carry the hidden field `website_kit_sample`; "Remove sample products" deletes exactly the tagged records and the pictures
 named `wk-sample-...svg`. They are created in the site language (System Settings), in Ukrainian or English, including the item group
-(`Зразки` / `Sample`) and the unit (`шт` / `Nos`); a group or unit that already exists is used and left alone, and one the kit creates
-is tagged and removed with the samples. Samples loaded by an earlier release keep their English group and unit: use *Remove sample
-products*, then *Load sample products* to get the translated ones.
+(`Зразки` / `Sample`). The unit is always the stock unit `Nos`, whatever the language, so a site has one unit record; a group or unit
+that already exists is used and left alone, and one the kit creates is tagged and removed with the samples. A Ukrainian visitor sees the
+unit of a sample product as `шт` on the product page (a `Shop unit` row of `uk.csv`, applied by `runtime.translate_sample_unit`; the
+row has its own context, so the Desk keeps ERPNext's translation of `Nos`). Samples loaded by an earlier release keep their group and
+unit (`шт`); nothing is renamed. Use *Remove sample products*, then *Load sample products* to get the current ones.
 
 Webshop offers "Add to Cart" ("Add to Quote" while checkout is off) only for an item with a price that is in stock, or for every item
 when the Webshop Settings option "Allow items not in stock" is on. It works out "in stock" only while "Show stock availability" is on,

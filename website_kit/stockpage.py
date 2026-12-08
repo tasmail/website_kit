@@ -19,6 +19,9 @@ from .theme.escape import esc
 # Rows of uk.csv with this context are the shop wording where Frappe's translation of the same word means something else on a shop
 # page ("Submit" is "Провести", a posting, in the Desk). Only `translated()` asks for the context, so the Desk is not affected.
 CONTEXT = "Webshop page"
+# The context of the unit rows of uk.csv: Webshop prints the name of a unit as it is, so the stock unit "Nos" of the sample products
+# is translated by the kit for the shop page only; a row without a context would also replace ERPNext's "Пп" in the Desk.
+UNIT_CONTEXT = "Shop unit"
 JS_SOURCES = Path(__file__).resolve().parent / "translations" / "webshop_js_sources.txt"
 
 # Installed in the navbar, i.e. after `window.frappe = {}` of the page head and before the website bundle.
