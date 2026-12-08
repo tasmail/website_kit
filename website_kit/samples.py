@@ -9,7 +9,7 @@ TAG_FIELD = "website_kit_sample"
 # The item group is shown on the shop pages, so it follows the site language like the item texts do.
 GROUPS = {"en": "Sample", "uk": "Зразки"}
 # The unit is master data: its name is the stock key of ERPNext whatever the site language, so every site has the same unit record.
-# Webshop prints the name as it is; the kit shows it in the visitor's language (`stockpage.translated_unit`).
+# Webshop prints the name as it is; the kit shows it in the visitor's language (`runtime.translate_sample_unit`).
 UOM = "Nos"
 FILE_PREFIX = "wk-sample-"
 SIZE = (480, 360)

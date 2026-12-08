@@ -106,24 +106,36 @@ def test_the_unit_is_tagged_like_every_other_record_the_kit_creates():
 	assert "samples.UOM" in source and '"stock_uom": "Nos"' not in source
 
 
+PHONE_RULES = [  # the whole phone block of the cart: (selector, declarations)
+	(".row", "margin-inline: 0"),
+	('.row > [class*="col-"]', "padding-inline: 0"),
+	(".frappe-card", "padding: 1rem !important"),
+	(".cart-table .cart-item-image", "margin-inline-end: 0.75rem !important; min-inline-size: 56px; inline-size: 56px"),
+	(".cart-table .cart-item-image img", "max-block-size: 56px"),
+	(".cart-table td .d-flex", "flex-wrap: wrap"),
+	(".cart-table .cart-items textarea", "inline-size: 100%; min-inline-size: 0"),
+]
+
+
 def test_the_cart_fits_a_phone_screen_and_only_below_576_px():
 	"""The stock cart row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the total row were wider
-	than a 375 px screen (scrollWidth 446 from 320 to 414 px). The rules that remove the gutters and let the row wrap are in a
-	`max-width: 575.98px` block, so a tablet and a desktop keep the stock layout."""
+	than a 375 px screen (scrollWidth 446 from 320 to 414 px). Webshop's bundle scopes its cart rules under `#page-cart`, and an id
+	selector outranks any class selector, so a rule without `#page-cart` is dead on the real page (the picture stayed 100 px wide and the
+	table 10 to 25 px wider than the card). Every rule is in one `max-width: 575.98px` block, so a tablet and a desktop keep the stock
+	layout."""
 	css = re.sub(
 		r"/\*.*?\*/", "", (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8"), flags=re.S
 	)
 	block = re.search(r"@media \(max-width: 575\.98px\) \{(.*?)\n\}", css, flags=re.S)
 	assert block, "no phone block"
-	rules = block.group(1)
-	for needle in (
-		".wk-shop .cart-container .row { margin-inline: 0; }",
-		'.wk-shop .cart-container .row > [class*="col-"] { padding-inline: 0; }',
-		".wk-shop .cart-container .frappe-card { padding: 1rem !important; }",
-		".wk-shop .cart-container .cart-table td .d-flex { flex-wrap: wrap; }",
-		".wk-shop .cart-container .cart-table .cart-items textarea { inline-size: 100%; min-inline-size: 0; }",
-	):
-		assert needle in rules, needle
+	rules = [
+		(m.group(1).strip(), m.group(2).strip().rstrip(";"))
+		for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", block.group(1))
+	]
+	prefix = ".wk-shop #page-cart .cart-container "
+	assert [(selector, body) for selector, body in rules] == [
+		(prefix + sel_tail, body) for sel_tail, body in PHONE_RULES
+	]
 	assert "cart-container" not in css.replace(block.group(0), ""), "a cart rule outside the phone block"
 
 
