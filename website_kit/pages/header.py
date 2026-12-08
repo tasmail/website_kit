@@ -16,8 +16,8 @@ from .content import ROUTES, TEXT, URLS
 
 KIT_PAGES = (("home", "menu_home"), ("about", "menu_about"), ("contact", "menu_contact"))
 # One link for every visitor (Frappe caches pages by path and language, so it cannot depend on who is signed in). The route `/account`
-# (`www/account.py`, `account.py`) decides at request time: a guest gets the login form and comes back, a System User goes to the Desk,
-# any other user to `/me`.
+# (`www/account.py`, `account.py`) decides at request time: a guest gets the login form and comes back, a Website User goes to `/me`,
+# every other user to the Desk (Frappe's default path, else `/app`).
 ACCOUNT_URL = "/account"
 KIT_KEYS = tuple(key for key, _ in KIT_PAGES)
 LINK_PREFIXES = ("http://", "https://", "mailto:", "tel:")

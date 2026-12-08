@@ -141,6 +141,16 @@ def home_page_changes(website_home, builder_home, route: str) -> dict:
 	return changes
 
 
+HOME_SET = "set"
+HOME_SKIPPED = "skipped"
+
+
+def home_marker(written: dict) -> str:
+	"""The once-marker `_home` of the state after `set_home_page` ran: `set` when the kit wrote the home route into a field, `skipped`
+	when every field already held a value (the customer's). Either stops the sync from trying again; only `set` lets the switch clear."""
+	return HOME_SET if written else HOME_SKIPPED
+
+
 def home_page_clears(website_home, builder_home, route: str, kit_set: bool) -> dict:
 	"""Where the home route is taken out again (the "Public website" switch is off): only a field that holds exactly the kit's
 	route, and only when the kit wrote it (`kit_set`: the once-marker `_home` of the state). A page of the customer's own with the

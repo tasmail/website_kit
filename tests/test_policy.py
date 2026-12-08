@@ -97,6 +97,12 @@ def test_home_page_clears_only_the_kit_route_and_only_what_the_kit_wrote():
 	assert policy.home_page_clears("home", "home", "home", False) == {}  # a page of the customer's with the same route
 
 
+def test_the_once_marker_says_whether_the_kit_wrote_the_home_route():
+	assert policy.home_marker({"website_settings.home_page": "home"}) == policy.HOME_SET == "set"
+	assert policy.home_marker({"builder_settings.home_page": "home"}) == "set"
+	assert policy.home_marker({}) == policy.HOME_SKIPPED == "skipped"  # every field held the customer's value
+
+
 def test_the_switch_counts_as_on_unless_it_is_stored_off():
 	assert policy.switch_is_on(None) and policy.switch_is_on(1) and policy.switch_is_on("1")
 	assert not policy.switch_is_on(0) and not policy.switch_is_on("0") and not policy.switch_is_on("")

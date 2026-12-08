@@ -392,6 +392,11 @@ class TestPublicWebsite(KitTestCase):
 	def setUp(self):
 		super().setUp()
 		self.saved_builder_home = frappe.db.get_single_value("Builder Settings", "home_page")
+		# `reset_pages` of the earlier tests wipes the state while the fields hold `home`, which the sync reads as the customer's: a site
+		# where the kit wrote the route has the marker, so these tests start from that.
+		state = {**self.page_state(), "_home": policy.HOME_SET}
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps(state))
+		frappe.db.commit()
 
 	def tearDown(self):
 		frappe.db.set_single_value(SETTINGS, "public_website", 1)  # no on_update: the home page is put back below
@@ -473,6 +478,19 @@ class TestPublicWebsite(KitTestCase):
 		frappe.db.commit()
 		self.switch(False)
 		self.assertEqual(self.homes(), ("home", "home"))
+
+	def test_a_home_page_the_customer_had_before_the_kit_is_not_cleared_by_the_switch(self):
+		"""The customer's Website Settings holds `home` and Builder Settings another page: the sync writes nothing, so it records no
+		claim on the route, and turning the switch off leaves the customer's `home` where it is."""
+		frappe.db.set_single_value("Website Settings", "home_page", "home")
+		frappe.db.set_single_value("Builder Settings", "home_page", "my-home")
+		state = {key: value for key, value in self.page_state().items() if key != "_home"}
+		frappe.db.set_single_value(SETTINGS, "pages_state", json.dumps(state))
+		frappe.db.commit()
+		sync.sync()
+		self.assertEqual(self.page_state().get("_home"), policy.HOME_SKIPPED)
+		self.switch(False)
+		self.assertEqual(self.homes(), ("home", "my-home"))
 
 	def test_install_and_migrate_honour_the_switch(self):
 		self.switch(False)

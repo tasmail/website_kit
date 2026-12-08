@@ -177,7 +177,7 @@ def sync() -> dict:
 		home = set_home_page()
 		if home is not None:
 			changes.update(home)
-			state["_home"] = "set"
+			state["_home"] = policy.home_marker(home)
 			if _save(STATE_FIELD, json.dumps(state, sort_keys=True)):
 				changes["pages_state"] = "recorded"
 	if changes:
@@ -197,8 +197,7 @@ def public_website_on() -> bool:
 def _set_home(doctype: str, value: str) -> None:
 	"""Write a home page field without the document's own check: Website Settings blanks a home page it cannot resolve at that moment
 	(a stale route cache after a switch), and the caller clears the website cache right after."""
-	frappe.db.set_single_value(doctype, "home_page", value)
-	frappe.clear_document_cache(doctype, doctype)
+	frappe.db.set_single_value(doctype, "home_page", value)  # also clears the document cache
 
 
 def set_home_page() -> dict | None:
@@ -233,7 +232,7 @@ def clear_home_page() -> dict:
 		frappe.db.get_single_value("Website Settings", "home_page"),
 		frappe.db.get_single_value("Builder Settings", "home_page") if builder else "",
 		home,
-		state.get("_home") == "set",
+		state.get("_home") == policy.HOME_SET,
 	)
 	if "website_settings.home_page" in changes:
 		_set_home("Website Settings", "")
@@ -251,7 +250,7 @@ def follow_switch() -> dict:
 		changes = set_home_page() or {}
 		if changes:
 			state = _load_state()
-			state["_home"] = "set"
+			state["_home"] = policy.HOME_SET
 			_save(STATE_FIELD, json.dumps(state, sort_keys=True))
 	else:
 		changes = clear_home_page()
