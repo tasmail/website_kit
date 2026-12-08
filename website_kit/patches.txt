@@ -14,3 +14,4 @@ website_kit.patches.v0_3.remove_booking_page_0_3_6
 website_kit.patches.v0_3.refresh_footer_0_3_7
 website_kit.patches.v0_3.samples_buyable_0_3_8
 website_kit.patches.v0_3.public_website_0_3_9
+website_kit.patches.v0_3.cart_phone_sample_unit_0_3_10

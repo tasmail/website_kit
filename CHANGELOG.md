@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.10
+
+- The shopping cart no longer scrolls sideways on a phone. On screens narrower than 576 px the cart's panels use a smaller padding, the
+  product picture is 56 px instead of 100 px, and the product row and the notes field wrap and shrink, so the cart fits 360 to 414 px
+  screens, and a 320 px screen no longer scrolls sideways either (the item table still reaches about 15 px past the panel's border there).
+- The sample products always use the unit "Nos" (the stock unit of ERPNext), whatever the site language, and a Ukrainian visitor sees it as
+  "шт" on the product page. Before, a Ukrainian site showed "Nos" there, or a second unit "шт" when the samples were loaded in Ukrainian.
+  Sample products already on a site keep their unit; nothing is renamed or migrated, and "Nos" stays "Пп" in the Desk.
+
 ## 0.3.9
 
 - New setting "Public website" in the website settings of the kit, on by default. On: the home page of the site is the ready-made

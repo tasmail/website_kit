@@ -92,18 +92,51 @@ def test_the_shop_stylesheet_is_scoped_to_the_shop_pages():
 	assert "--gray-800" not in body and "--text-muted" not in body
 
 
-def test_group_and_unit_names_follow_the_site_language():
-	assert (samples.group_name("uk"), samples.uom_name("uk")) == ("Зразки", "шт")
-	assert (samples.group_name("uk-UA"), samples.uom_name("uk-UA")) == ("Зразки", "шт")
+def test_the_group_follows_the_site_language_and_the_unit_is_the_stock_unit_whatever_the_language():
+	assert samples.group_name("uk") == samples.group_name("uk-UA") == "Зразки"
 	for lang in ("en", "de", "", None):
-		assert (samples.group_name(lang), samples.uom_name(lang)) == ("Sample", "Nos"), lang
+		assert samples.group_name(lang) == "Sample", lang
+	assert samples.UOM == "Nos" and not hasattr(samples, "uom_name")
 
 
 def test_the_unit_is_tagged_like_every_other_record_the_kit_creates():
-	"""A "шт" unit made for the samples must be removed with them; the source lists UOM among the tagged doctypes."""
+	"""A unit made for the samples (the site had no "Nos") must be removed with them; the source lists UOM among the tagged doctypes."""
 	source = (ROOT / "website_kit/shop.py").read_text(encoding="utf-8")
 	assert re.search(r'TAGGED = \((?=[^)]*"UOM")', source)
-	assert "samples.uom_name" in source and '"stock_uom": "Nos"' not in source
+	assert "samples.UOM" in source and '"stock_uom": "Nos"' not in source
+
+
+PHONE_RULES = [  # the whole phone block of the cart: (selector, declarations)
+	(".row", "margin-inline: 0"),
+	('.row > [class*="col-"]', "padding-inline: 0"),
+	(".frappe-card", "padding: 1rem !important"),
+	(".cart-table .cart-item-image", "margin-inline-end: 0.75rem !important; min-inline-size: 56px; inline-size: 56px"),
+	(".cart-table .cart-item-image img", "max-block-size: 56px"),
+	(".cart-table td .d-flex", "flex-wrap: wrap"),
+	(".cart-table .cart-items textarea", "inline-size: 100%; min-inline-size: 0"),
+]
+
+
+def test_the_cart_fits_a_phone_screen_and_only_below_576_px():
+	"""The stock cart row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the total row were wider
+	than a 375 px screen (scrollWidth 446 from 320 to 414 px). Webshop's bundle scopes its cart rules under `#page-cart`, and an id
+	selector outranks any class selector, so a rule without `#page-cart` is dead on the real page (the picture stayed 100 px wide and the
+	table 10 to 25 px wider than the card). Every rule is in one `max-width: 575.98px` block, so a tablet and a desktop keep the stock
+	layout."""
+	css = re.sub(
+		r"/\*.*?\*/", "", (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8"), flags=re.S
+	)
+	block = re.search(r"@media \(max-width: 575\.98px\) \{(.*?)\n\}", css, flags=re.S)
+	assert block, "no phone block"
+	rules = [
+		(m.group(1).strip(), m.group(2).strip().rstrip(";"))
+		for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", block.group(1))
+	]
+	prefix = ".wk-shop #page-cart .cart-container "
+	assert [(selector, body) for selector, body in rules] == [
+		(prefix + sel_tail, body) for sel_tail, body in PHONE_RULES
+	]
+	assert "cart-container" not in css.replace(block.group(0), ""), "a cart rule outside the phone block"
 
 
 def test_the_shop_link_colour_does_not_reach_the_header_and_footer():

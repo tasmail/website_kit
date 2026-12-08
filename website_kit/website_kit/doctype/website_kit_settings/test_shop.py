@@ -12,6 +12,7 @@ except ImportError:  # Frappe 15
 from website_kit import api, runtime, samples, setup, shop
 
 SETTINGS = "Website Kit Settings"
+TEST_UNIT = "WK test unit"
 
 
 class TestShop(TestCase):
@@ -403,37 +404,42 @@ class TestShop(TestCase):
 				frappe.db.get_value("Website Item", {"item_code": samples.item_code(mug[0])}, "web_item_name"), name
 			)
 			code = samples.item_code(mug[0])
-			self.assertEqual(frappe.db.get_value("Item", code, "stock_uom"), samples.uom_name(language))
+			self.assertEqual(
+				frappe.db.get_value("Item", code, "stock_uom"), "Nos", "the stock unit, whatever the language"
+			)
 			self.assertEqual(frappe.db.get_value("Item", code, "item_group"), samples.group_name(language))
 
+	@mock.patch.object(
+		samples, "UOM", TEST_UNIT
+	)  # the stock unit "Nos" exists on every site; a unit of its own shows the tagging
 	def test_the_unit_and_group_the_kit_made_go_with_the_samples_and_ones_that_existed_stay(self):
 		original = frappe.db.get_single_value("System Settings", "language")
 		self.addCleanup(lambda: frappe.db.set_single_value("System Settings", "language", original))
 		frappe.db.set_single_value("System Settings", "language", "uk")
-		for name in ("шт",):
-			if frappe.db.exists("UOM", name):
-				self.skipTest("the site already has the unit, nothing to check")
+		if frappe.db.exists("UOM", TEST_UNIT):
+			self.skipTest("the site already has the unit, nothing to check")
 		shop.load_samples()
-		self.assertTrue(frappe.db.exists("UOM", "шт") and frappe.db.exists("Item Group", "Зразки"))
-		self.assertEqual(shop.tagged("UOM"), ["шт"])
+		self.assertTrue(frappe.db.exists("UOM", TEST_UNIT) and frappe.db.exists("Item Group", "Зразки"))
+		self.assertEqual(shop.tagged("UOM"), [TEST_UNIT])
 		shop.remove_samples()
-		self.assertFalse(frappe.db.exists("UOM", "шт") or frappe.db.exists("Item Group", "Зразки"))
+		self.assertFalse(frappe.db.exists("UOM", TEST_UNIT) or frappe.db.exists("Item Group", "Зразки"))
 		# a unit that exists before the load is used as it is, never tagged, and survives the removal
-		frappe.get_doc({"doctype": "UOM", "uom_name": "шт", "enabled": 1}).insert(ignore_permissions=True)
+		frappe.get_doc({"doctype": "UOM", "uom_name": TEST_UNIT, "enabled": 1}).insert(ignore_permissions=True)
 		shop.load_samples()
 		self.assertEqual(shop.tagged("UOM"), [])
 		shop.remove_samples()
-		self.assertTrue(frappe.db.exists("UOM", "шт"))
-		frappe.delete_doc("UOM", "шт", ignore_permissions=True, force=True)
+		self.assertTrue(frappe.db.exists("UOM", TEST_UNIT))
+		frappe.delete_doc("UOM", TEST_UNIT, ignore_permissions=True, force=True)
 
+	@mock.patch.object(samples, "UOM", TEST_UNIT)
 	def test_a_unit_or_group_that_a_customer_document_uses_is_kept_and_named(self):
 		original = frappe.db.get_single_value("System Settings", "language")
 		self.addCleanup(lambda: frappe.db.set_single_value("System Settings", "language", original))
 		frappe.db.set_single_value("System Settings", "language", "uk")
-		if frappe.db.exists("UOM", "шт") or frappe.db.exists("Item Group", "Зразки"):
+		if frappe.db.exists("UOM", TEST_UNIT) or frappe.db.exists("Item Group", "Зразки"):
 			self.skipTest("the site already has the unit or the group")
 		shop.load_samples()
-		self.assertEqual(shop.tagged("UOM"), ["шт"])
+		self.assertEqual(shop.tagged("UOM"), [TEST_UNIT])
 		# a link that the old check (Item.stock_uom only) did not see: a conversion factor of the customer's
 		category = frappe.db.get_value("UOM Category", {}, "name")
 		if not category:
@@ -443,19 +449,54 @@ class TestShop(TestCase):
 				.name
 			)
 		factor = frappe.get_doc(
-			{"doctype": "UOM Conversion Factor", "category": category, "from_uom": "шт", "to_uom": "Nos", "value": 1}
+			{
+				"doctype": "UOM Conversion Factor",
+				"category": category,
+				"from_uom": TEST_UNIT,
+				"to_uom": "Nos",
+				"value": 1,
+			}
 		).insert(ignore_permissions=True)
 		self.addCleanup(
 			lambda: frappe.delete_doc("UOM Conversion Factor", factor.name, force=True, ignore_permissions=True)
 		)
 		result = shop.remove_samples()
-		self.assertTrue(frappe.db.exists("UOM", "шт"), "a unit that a document links to was deleted")
-		self.assertIn("UOM: шт", result["kept"])
+		self.assertTrue(frappe.db.exists("UOM", TEST_UNIT), "a unit that a document links to was deleted")
+		self.assertIn(f"UOM: {TEST_UNIT}", result["kept"])
 		self.assertEqual(result["removed"]["Item"], len(samples.ITEMS))
 		frappe.delete_doc("UOM Conversion Factor", factor.name, force=True, ignore_permissions=True)
 		result = shop.remove_samples()
-		self.assertFalse(frappe.db.exists("UOM", "шт"))
+		self.assertFalse(frappe.db.exists("UOM", TEST_UNIT))
 		self.assertEqual(result["kept"], [])
+
+	def test_the_product_page_shows_the_unit_of_a_sample_in_ukrainian_and_the_desk_keeps_the_translation_of_erpnext(
+		self,
+	):
+		from frappe.translate import get_translations_from_apps
+		from webshop.webshop.shopping_cart.product_info import get_product_info_for_website
+
+		self.reset_webshop(enabled=1)
+		shop.load_samples()
+		frappe.clear_document_cache("Webshop Settings", "Webshop Settings")
+		self.assertEqual(frappe.db.get_value("Item", samples.item_code("mug"), "stock_uom"), "Nos")
+		original = frappe.local.lang
+		self.addCleanup(setattr, frappe.local, "lang", original)
+		frappe.local.lang = "uk"
+		context = frappe._dict(
+			route="mug", doctype="Website Item", **{samples.TAG_FIELD: 1},
+			shopping_cart=get_product_info_for_website(samples.item_code("mug"), skip_quotation_creation=True),
+		)  # fmt: skip
+		self.assertEqual(context.shopping_cart["product_info"]["uom"], "Nos")
+		runtime.update_website_context(context)
+		self.assertEqual(context.shopping_cart["product_info"]["uom"], "шт")
+		# the row has a context: the apps' own translation of the plain word is not replaced (ERPNext says "Пп" for "Nos")
+		others = [app for app in frappe.get_installed_apps() if app != "website_kit"]
+		self.assertEqual(frappe._("Nos"), get_translations_from_apps("uk", others).get("Nos", "Nos"))
+		self.assertEqual(frappe._("Nos", context="Shop unit"), "шт")
+		frappe.local.lang = "en"
+		context.shopping_cart["product_info"]["uom"] = "Nos"
+		runtime.update_website_context(context)
+		self.assertEqual(context.shopping_cart["product_info"]["uom"], "Nos")
 
 	def test_the_navbar_values_carry_the_links_the_guard_and_on_shop_pages_the_strings(self):
 		shop.enable_shop()

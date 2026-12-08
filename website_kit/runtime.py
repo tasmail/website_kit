@@ -4,7 +4,7 @@ import json
 
 import frappe
 
-from . import WK_THEME_API, __version__, discovery, seo, stockpage
+from . import WK_THEME_API, __version__, discovery, samples, seo, stockpage
 from .theme.escape import esc, safe_url
 
 SETTINGS = "Website Kit Settings"
@@ -113,6 +113,15 @@ def webshop_messages() -> dict:
 	return stockpage.translated(lambda text, context: frappe._(text, context=context))
 
 
+def translate_sample_unit(context):
+	"""Webshop prints `product_info.uom` of a product page without `_()`; the unit of a sample product is shown in the visitor's language.
+
+	Only the kit's sample products are touched; a unit without a translation stays as it is, and so does a page with no product data."""
+	info = (context.get("shopping_cart") or {}).get("product_info") if context.get(samples.TAG_FIELD) else None
+	if info and isinstance(info.get("uom"), str):
+		info["uom"] = frappe._(info["uom"], context=stockpage.UNIT_CONTEXT)
+
+
 def update_website_context(context):
 	"""Hook `update_website_context`: the stylesheet links, the `wk` template values and the robots meta tag."""
 	settings = _settings()
@@ -146,6 +155,7 @@ def update_website_context(context):
 	values.update(discovery.sitemap_context(context))  # the sitemap page only; nothing for any other page
 	if shop_on:
 		values["body_class"] = f"{context.get('body_class') or ''} wk-shop".strip()
+		translate_sample_unit(context)
 	if context.get("top_bar_items"):
 		from . import shop
 

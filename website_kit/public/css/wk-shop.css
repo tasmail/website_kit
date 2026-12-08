@@ -145,3 +145,17 @@ body.wk-shop {
 		min-inline-size: 44px;
 	}
 }
+
+/* The cart on a phone: Webshop's item row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the
+ * total row are wider than a 375 px screen, so the page scrolled sideways. Below 576 px the row and column gutters go, the panel gets
+ * a smaller padding, and the item cell and the notes field are allowed to wrap and shrink. Webshop's bundle writes its cart rules under
+ * `#page-cart`, and an id selector outranks `.wk-shop .cart-container ...`, so these rules carry `#page-cart` too. */
+@media (max-width: 575.98px) {
+	.wk-shop #page-cart .cart-container .row { margin-inline: 0; }
+	.wk-shop #page-cart .cart-container .row > [class*="col-"] { padding-inline: 0; }
+	.wk-shop #page-cart .cart-container .frappe-card { padding: 1rem !important; }
+	.wk-shop #page-cart .cart-container .cart-table .cart-item-image { margin-inline-end: 0.75rem !important; min-inline-size: 56px; inline-size: 56px; }
+	.wk-shop #page-cart .cart-container .cart-table .cart-item-image img { max-block-size: 56px; }
+	.wk-shop #page-cart .cart-container .cart-table td .d-flex { flex-wrap: wrap; }
+	.wk-shop #page-cart .cart-container .cart-table .cart-items textarea { inline-size: 100%; min-inline-size: 0; }
+}
