@@ -544,14 +544,22 @@ class TestAccountRoute(KitTestCase):
 		finally:
 			frappe.set_user("Administrator")
 
+	def desk(self, user):
+		"""Where Frappe's own login sends a user of the Desk: its default path (an app's route, or `/apps`), else `/app`."""
+		from frappe.apps import get_default_path
+
+		frappe.set_user(user)
+		try:
+			return get_default_path() or "/app"
+		finally:
+			frappe.set_user("Administrator")
+
 	def test_each_kind_of_user_goes_to_its_own_place_with_the_switch_on_and_off(self):
 		for on in (True, False):
 			self.configure(public_website=1 if on else 0)
 			self.assertEqual(self.where("Guest"), "/login?redirect-to=/account", on)
-			self.assertTrue(
-				self.where("Administrator").startswith("/app"), on
-			)  # Frappe's default path: /app or /app/home
-			self.assertTrue(self.where("kit-account-desk@example.com").startswith("/app"), on)
+			for user in ("Administrator", "kit-account-desk@example.com"):
+				self.assertEqual(self.where(user), self.desk(user), (user, on))
 			self.assertEqual(self.where("kit-account-portal@example.com"), "/me", on)
 
 	def test_a_request_for_the_route_is_a_temporary_redirect_that_is_not_cached(self):
