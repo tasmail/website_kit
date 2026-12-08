@@ -1,7 +1,7 @@
 """The header and the footer are the same markup on every page: a Builder page (blocks that call the kit functions), the stock
 Navbar and Footer web templates (shop, product, cart, quotations, login, booking pages) and the not-found page.
 
-`golden/shared_shell_0_3_9.json` holds the HTML of both, rendered by the code of 0.3.7 (the account link of 0.3.9) with `rendered()` below. The test renders the
+`golden/shared_shell_0_3_9.json` holds the HTML of both, rendered by the code of 0.3.7 with `rendered()` below, and edited by hand once for 0.3.9: the account link `/login?redirect-to=/me` became `/account`, nothing else. The test renders the
 Builder block tree and the stock template for the same site data and compares them with each other and with the golden file; a
 change of the shared markup is a new golden file, made on purpose."""
 

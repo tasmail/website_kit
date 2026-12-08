@@ -164,20 +164,26 @@ customer who clears the field later is not overruled.
 
 ### The "Public website" switch
 
-`Website Kit Settings.public_website` (Check, default on) decides whether the kit owns `/`. `pages/sync.py` reads it
-(`public_website_on`; a site that never stored it counts as on):
+`Website Kit Settings.public_website` (Check, default on) decides whether the kit owns the home route of `/`. `pages/sync.py` reads it
+(`public_website_on`) from the row of `tabSingles` itself, because `get_single_value` reads a Check that was never stored as 0; no
+row (a site from before 0.3.9 that the patch has not reached) counts as on.
 
 - On: `set_home_page` writes the home route as above. `after_install`, `after_migrate` and the hourly `heal` reach it through `sync()`.
-- Off: `set_home_page` writes nothing, so `/` stays what it was without the kit (Frappe's own: the login page for a guest). The kit
-  pages stay published and are served at their own routes (the Ukrainian Home page at `/home`). The header and footer are not
-  touched: the stock pages (shop, login, 404) and the pages of other apps render in the kit shell, whatever the switch says.
+- Off: `set_home_page` writes nothing, and `/` is released: it shows what Frappe shows without a kit home page (the login page for a
+  guest, or the home page the site or the customer set). Only the home route of `/` is released: the kit's Home, About, Contact and
+  Privacy pages stay published at their own routes (the Ukrainian Home page at `/home`) and stay in the menu and the footer. The
+  header and footer are not touched: the stock pages (shop, login, 404) and the pages of other apps render in the kit shell,
+  whatever the switch says.
 - A change of the switch in the Desk runs `sync.follow_switch` from `on_update`: on writes the home route where the fields are
-  empty (and records the once-marker), off removes it from the two fields only where they hold exactly the kit's route (a home page
-  the customer chose stays); both then clear the website cache, which also drops Frappe's cached home page, so no restart is needed.
+  empty (and records the once-marker `_home`); off removes it from the two fields only where they hold exactly the kit's route AND
+  the marker says the kit wrote it (a home page the customer chose, or their own page with the route `home`, stays), and drops the
+  marker. Both then clear the website cache, which also drops Frappe's cached home page, so no restart is needed.
 - The patch `public_website_0_3_9` stores the switch as on for a site that has none stored, so a site that had the kit before 0.3.9
   keeps its home page. The default of the field does the same for a new install.
 
-The kit's menu and the language button still name `/` as the home page; with the switch off that address is the site's own home.
+Known limits with the switch off, left as they are: the menu entry "Home", the brand link and the kit's language button name `/` as
+the home page, so they lead to the site's own home (the login page for a guest), and the hreflang pairs of the Home pages name `/`
+as the Ukrainian alternate of `/en` although the Ukrainian Home page is then at `/home`.
 
 ## Measured (Frappe 15.128.0, Builder 1.36.6, preset `clear`)
 

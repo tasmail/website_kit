@@ -42,8 +42,9 @@ What exists:
   See [docs/pages.md](docs/pages.md).
 
 - The "Public website" switch in `Website Kit Settings` (on by default). On: the home page of the site (`/`) is the kit's Home page,
-  where the site has no home page of its own. Off: `/` is what it was without the kit (the login page); the kit's pages stay
-  published at their own addresses, and the header and footer on the shop, login and other pages of the site do not change.
+  where the site has no home page of its own. Off: the home route of `/` is released (the login page for a guest, or the home page the site has); the kit's Home, About, Contact
+  and Privacy pages stay published at their own addresses and in the menu and footer, and the header and footer on the shop, login and
+  other pages of the site do not change.
   Turning it on or off in the settings takes effect at once, without a restart. A home page the customer chose is never replaced
   or cleared. A site that had the kit before 0.3.9 gets the switch on, so nothing changes for it. See [docs/pages.md](docs/pages.md).
 

@@ -141,10 +141,13 @@ def home_page_changes(website_home, builder_home, route: str) -> dict:
 	return changes
 
 
-def home_page_clears(website_home, builder_home, route: str) -> dict:
+def home_page_clears(website_home, builder_home, route: str, kit_set: bool) -> dict:
 	"""Where the home route is taken out again (the "Public website" switch is off): only a field that holds exactly the kit's
-	route, so the site is as it was without the kit. Any other value is the customer's and stays."""
+	route, and only when the kit wrote it (`kit_set`: the once-marker `_home` of the state). A page of the customer's own with the
+	same route, or a value the customer typed, is never cleared."""
 	changes = {}
+	if not kit_set:
+		return changes
 	if (website_home or "").strip().strip("/") == route:
 		changes["website_settings.home_page"] = ""
 	if (builder_home or "").strip().strip("/") == route:

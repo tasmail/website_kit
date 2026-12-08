@@ -86,14 +86,15 @@ def test_home_page_changes_never_replace_a_choice():
 	assert policy.home_page_changes("shop", "shop", "home") == {}
 
 
-def test_home_page_clears_only_the_kit_route():
-	assert policy.home_page_clears("home", "home", "home") == {
+def test_home_page_clears_only_the_kit_route_and_only_what_the_kit_wrote():
+	assert policy.home_page_clears("home", "home", "home", True) == {
 		"website_settings.home_page": "",
 		"builder_settings.home_page": "",
 	}
-	assert policy.home_page_clears(" /home/ ", None, "home") == {"website_settings.home_page": ""}
-	assert policy.home_page_clears("shop", "my-home", "home") == {}
-	assert policy.home_page_clears("", None, "home") == {}
+	assert policy.home_page_clears(" /home/ ", None, "home", True) == {"website_settings.home_page": ""}
+	assert policy.home_page_clears("shop", "my-home", "home", True) == {}
+	assert policy.home_page_clears("", None, "home", True) == {}
+	assert policy.home_page_clears("home", "home", "home", False) == {}  # a page of the customer's with the same route
 
 
 def test_the_switch_counts_as_on_unless_it_is_stored_off():

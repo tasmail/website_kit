@@ -225,7 +225,7 @@
    "fieldtype": "Check",
    "label": "Public website",
    "default": "1",
-   "description": "On: the home page of the site is the ready-made company page, and the site has the About, Contact and Privacy pages. Off: the home page is the sign-in page, as on a site without them; the ready-made pages stay available at their own addresses, and the shop pages and the pages of other apps keep the same header and footer."
+   "description": "On: the main address of the site shows the ready-made company page. Off: the main address no longer shows it and shows the sign-in page, or the home page you chose yourself. The ready-made Home, About, Contact and Privacy pages stay published at their own addresses and stay in the menu and the footer, and the other pages of the site keep the same header and footer."
   },
   {
    "fieldname": "visibility_section",
