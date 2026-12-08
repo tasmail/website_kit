@@ -31,6 +31,8 @@
   "versions",
   "shop_section",
   "shop_html",
+  "website_section",
+  "public_website",
   "visibility_section",
   "allow_search_engines",
   "advanced_section",
@@ -212,6 +214,18 @@
    "fieldname": "shop_html",
    "fieldtype": "HTML",
    "label": "Shop actions"
+  },
+  {
+   "fieldname": "website_section",
+   "fieldtype": "Section Break",
+   "label": "Home page"
+  },
+  {
+   "fieldname": "public_website",
+   "fieldtype": "Check",
+   "label": "Public website",
+   "default": "1",
+   "description": "On: the home page of the site is the ready-made company page, and the site has the About, Contact and Privacy pages. Off: the home page is the sign-in page, as on a site without them; the ready-made pages stay available at their own addresses, and the shop pages and the pages of other apps keep the same header and footer."
   },
   {
    "fieldname": "visibility_section",

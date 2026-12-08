@@ -84,3 +84,18 @@ def test_home_page_changes_never_replace_a_choice():
 	}
 	assert policy.home_page_changes("shop", "", "home") == {"builder_settings.home_page": "home"}
 	assert policy.home_page_changes("shop", "shop", "home") == {}
+
+
+def test_home_page_clears_only_the_kit_route():
+	assert policy.home_page_clears("home", "home", "home") == {
+		"website_settings.home_page": "",
+		"builder_settings.home_page": "",
+	}
+	assert policy.home_page_clears(" /home/ ", None, "home") == {"website_settings.home_page": ""}
+	assert policy.home_page_clears("shop", "my-home", "home") == {}
+	assert policy.home_page_clears("", None, "home") == {}
+
+
+def test_the_switch_counts_as_on_unless_it_is_stored_off():
+	assert policy.switch_is_on(None) and policy.switch_is_on(1) and policy.switch_is_on("1")
+	assert not policy.switch_is_on(0) and not policy.switch_is_on("0") and not policy.switch_is_on("")

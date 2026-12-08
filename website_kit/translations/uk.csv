@@ -4,6 +4,9 @@ Preset,Готова тема
 The ready-made look of the public website.,Готовий вигляд публічного сайту.
 Brand name,Назва бренду
 "Shown in the header of the site. If empty, the name set in Website Settings is used.","Показується в шапці сайту. Якщо порожньо, використовується назва з налаштувань вебсайту."
+Home page,Головна сторінка
+Public website,Публічний сайт
+"On: the home page of the site is the ready-made company page, and the site has the About, Contact and Privacy pages. Off: the home page is the sign-in page, as on a site without them; the ready-made pages stay available at their own addresses, and the shop pages and the pages of other apps keep the same header and footer.","Увімкнено: головна сторінка сайту — готова сторінка компанії, і на сайті є сторінки «Про нас», «Контакти» та «Конфіденційність». Вимкнено: головна сторінка — сторінка входу, як на сайті без них; готові сторінки залишаються за власними адресами, а сторінки магазину та інших застосунків мають ту саму шапку й підвал."
 Search engines,Пошукові системи
 Allow search engines,Дозволити пошукові системи
 "Off: the site asks search engines such as Google not to list any of its pages, so it does not appear in search results. On: search engines may list the public pages.","Вимкнено: сайт просить пошукові системи, як-от Google, не показувати жодної його сторінки, тож його немає в результатах пошуку. Увімкнено: пошукові системи можуть показувати публічні сторінки."

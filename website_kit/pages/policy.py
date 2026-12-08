@@ -121,6 +121,16 @@ def merge_notes(existing: str | None, lines: list[str]) -> str:
 	return text[-NOTE_LIMIT:]
 
 
+def switch_is_on(value) -> bool:
+	"""The stored value of the "Public website" switch. A site that never stored it (a release before 0.3.9) counts as on."""
+	if value is None:
+		return True
+	try:
+		return int(value) != 0
+	except (TypeError, ValueError):
+		return bool(value)
+
+
 def home_page_changes(website_home, builder_home, route: str) -> dict:
 	"""Where the home route may be written: only a field that holds nothing. The customer's choice is never replaced."""
 	changes = {}
@@ -128,6 +138,17 @@ def home_page_changes(website_home, builder_home, route: str) -> dict:
 		changes["website_settings.home_page"] = route
 	if not (builder_home or "").strip():
 		changes["builder_settings.home_page"] = route
+	return changes
+
+
+def home_page_clears(website_home, builder_home, route: str) -> dict:
+	"""Where the home route is taken out again (the "Public website" switch is off): only a field that holds exactly the kit's
+	route, so the site is as it was without the kit. Any other value is the customer's and stays."""
+	changes = {}
+	if (website_home or "").strip().strip("/") == route:
+		changes["website_settings.home_page"] = ""
+	if (builder_home or "").strip().strip("/") == route:
+		changes["builder_settings.home_page"] = ""
 	return changes
 
 

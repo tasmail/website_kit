@@ -187,13 +187,18 @@ def sync() -> dict:
 	return changes
 
 
-def set_home_page() -> dict | None:
-	"""Point `/` at the Ukrainian home page where the customer has not chosen a home page; `None` while the page is missing.
+def public_website_on() -> bool:
+	return policy.switch_is_on(frappe.db.get_single_value(SETTINGS, "public_website"))
 
-	It runs once (the caller records it): a customer who clears the field later is not overruled on the next migrate.
+
+def set_home_page() -> dict | None:
+	"""Point `/` at the Ukrainian home page where the customer has not chosen a home page; `None` while the page is missing or the
+	"Public website" switch is off.
+
+	The sync runs it once (it records the marker): a customer who clears the field later is not overruled on the next migrate.
 	"""
 	home = specs.ROUTES_HOME
-	if not frappe.db.exists(PAGE, {"route": home, "published": 1}):
+	if not public_website_on() or not frappe.db.exists(PAGE, {"route": home, "published": 1}):
 		return None
 	changes = policy.home_page_changes(
 		frappe.db.get_single_value("Website Settings", "home_page"),
@@ -206,4 +211,41 @@ def set_home_page() -> dict | None:
 		website_settings.save(ignore_permissions=True)
 	if "builder_settings.home_page" in changes:
 		frappe.db.set_single_value("Builder Settings", "home_page", home)
+	return changes
+
+
+def clear_home_page() -> dict:
+	"""Take the kit's home route out of the home page fields, so `/` is what it was without the kit (the sign-in page). The pages stay
+	published at their own routes; a field with any other value is the customer's and stays."""
+	home = specs.ROUTES_HOME
+	builder = builder_ready()
+	changes = policy.home_page_clears(
+		frappe.db.get_single_value("Website Settings", "home_page"),
+		frappe.db.get_single_value("Builder Settings", "home_page") if builder else "",
+		home,
+	)
+	if "website_settings.home_page" in changes:
+		website_settings = frappe.get_doc("Website Settings")
+		website_settings.home_page = ""
+		website_settings.save(ignore_permissions=True)
+	if "builder_settings.home_page" in changes:
+		frappe.db.set_single_value("Builder Settings", "home_page", "")
+	return changes
+
+
+def follow_switch() -> dict:
+	"""Bring the home page in line with the "Public website" switch after the customer changed it, and clear the website cache so that
+	the change shows without a restart. Turning it on again writes the home route where the fields are empty, as at install."""
+	if public_website_on():
+		changes = set_home_page() or {}
+		if changes:
+			state = _load_state()
+			state["_home"] = "set"
+			_save(STATE_FIELD, json.dumps(state, sort_keys=True))
+	else:
+		changes = clear_home_page()
+	if changes:
+		from frappe.website.utils import clear_website_cache
+
+		clear_website_cache()
 	return changes

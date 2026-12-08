@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.9
+
+- New setting "Public website" in the website settings of the kit, on by default. On: the home page of the site is the ready-made
+  company page, as before. Off: the home page is the sign-in page, as on a site without the kit; the ready-made pages stay
+  available at their own addresses, and the header and footer of the shop and the other pages do not change. The change shows at
+  once, without a restart. A home page you chose yourself is never replaced or cleared. A site that already has the kit keeps the
+  setting on, so nothing changes for it. A new site installs with it on and stays closed to search engines.
 ## 0.3.8
 
 - The sample products can be bought: a visitor sees the "Add to Cart" button (or "Add to Quote" while checkout is off) on a sample

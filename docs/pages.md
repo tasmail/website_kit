@@ -162,6 +162,23 @@ change. Keep the block ids of a component stable across releases: the instances 
 The home route is written to `Website Settings.home_page` and `Builder Settings.home_page` once, only where they are empty; a
 customer who clears the field later is not overruled.
 
+### The "Public website" switch
+
+`Website Kit Settings.public_website` (Check, default on) decides whether the kit owns `/`. `pages/sync.py` reads it
+(`public_website_on`; a site that never stored it counts as on):
+
+- On: `set_home_page` writes the home route as above. `after_install`, `after_migrate` and the hourly `heal` reach it through `sync()`.
+- Off: `set_home_page` writes nothing, so `/` stays what it was without the kit (Frappe's own: the login page for a guest). The kit
+  pages stay published and are served at their own routes (the Ukrainian Home page at `/home`). The header and footer are not
+  touched: the stock pages (shop, login, 404) and the pages of other apps render in the kit shell, whatever the switch says.
+- A change of the switch in the Desk runs `sync.follow_switch` from `on_update`: on writes the home route where the fields are
+  empty (and records the once-marker), off removes it from the two fields only where they hold exactly the kit's route (a home page
+  the customer chose stays); both then clear the website cache, which also drops Frappe's cached home page, so no restart is needed.
+- The patch `public_website_0_3_9` stores the switch as on for a site that has none stored, so a site that had the kit before 0.3.9
+  keeps its home page. The default of the field does the same for a new install.
+
+The kit's menu and the language button still name `/` as the home page; with the switch off that address is the site's own home.
+
 ## Measured (Frappe 15.128.0, Builder 1.36.6, preset `clear`)
 
 `scripts/check_pages.py` fetches each page and the stylesheets and scripts it links, and sums the gzip size of the documents.
