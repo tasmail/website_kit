@@ -47,6 +47,10 @@ def test_a_page_of_the_shop_and_the_portal_follows_the_cookie(hook):
 		assert hook(path=path) == "en", path
 
 
+def test_head_is_treated_like_get_as_frappe_serves_both_with_one_renderer(hook):
+	assert hook(method="HEAD") == "en"
+
+
 def test_a_guest_is_left_to_frappe(hook):
 	assert hook(user="Guest") == "uk"
 
@@ -71,7 +75,7 @@ def test_a_cookie_that_is_not_a_language_of_the_kit_is_ignored(hook, cookie):
 	assert hook(cookie=cookie) == "uk"
 
 
-@pytest.mark.parametrize("method", ["POST", "PUT", "DELETE", "HEAD", "OPTIONS"])
+@pytest.mark.parametrize("method", ["POST", "PUT", "DELETE", "OPTIONS"])
 def test_only_a_page_request_is_changed(hook, method):
 	assert hook(method=method) == "uk"
 
