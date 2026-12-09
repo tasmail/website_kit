@@ -159,10 +159,10 @@ body.wk-shop {
 /* The cart on a phone: Webshop's item row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the
  * total row are wider than a 375 px screen, so the page scrolled sideways. Below 576 px the row and column gutters go, the panel gets
  * a smaller padding, and the item cell and the notes field are allowed to wrap and shrink. Webshop's bundle writes its cart rules under
- * `#page-cart`, and an id selector outranks `.wk-shop .cart-container ...`, so these rules carry `#page-cart` too. The item table also
- * stopped short of its panel (the hidden columns of the item row stay in the table's column grid through the total row's empty cell and
- * its `colspan="3"`, and the item cell had a 60 percent width of its own), which left the notes field 130 px wide (the placeholder "Add notes" cut to its first word) and
- * wrapped the total; the item cell takes 65 percent, the empty cell of the total row is dropped and the total does not wrap. */
+ * `#page-cart`, and an id selector outranks `.wk-shop .cart-container ...`, so these rules carry `#page-cart` too. The hidden columns of
+ * the item row also stay in the table's column grid through the total row's empty cell and its `colspan="3"`, and the item cell had a
+ * 60 percent width of its own, which left the notes field 130 px wide (the placeholder cut to its first word) and wrapped the total.
+ * The item cell takes 65 percent, the empty cell of the total row is dropped and the total does not wrap. */
 @media (max-width: 575.98px) {
 	.wk-shop #page-cart .cart-container .row { margin-inline: 0; }
 	.wk-shop #page-cart .cart-container .row > [class*="col-"] { padding-inline: 0; }
