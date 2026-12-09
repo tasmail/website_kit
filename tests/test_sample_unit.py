@@ -82,3 +82,23 @@ def test_the_hook_translates_on_a_shop_page_and_nowhere_else(kit):
 	other = page("Nos", route="p/mug")
 	module.update_website_context(other)
 	assert other["shopping_cart"]["product_info"]["uom"] == "Nos"
+
+
+def test_the_login_page_title_is_translated_and_no_other_title_is_touched(kit):
+	"""Frappe's login page sets `title` to the English word "Login" after the page is built, and the hook runs later."""
+	module = runtime(kit)
+	frappe = sys.modules["frappe"]
+	frappe.session = SimpleNamespace(user="Guest")
+	frappe.local.lang = "uk"
+	frappe._ = lambda text, lang=None, context=None: {"Login": "Увійти"}.get(text, text)
+	kit.fake.settings = SimpleNamespace(
+		allow_search_engines=0, draft_file_url="", theme_file_url="", theme_hash="", safe_file_url="", brand_name="Shop"
+	)
+	module._shop_enabled = lambda: False
+	login = {"route": "login", "title": "Login"}
+	module.update_website_context(login)
+	assert login["title"] == "Увійти"
+	for context in ({"route": "about", "title": "Login"}, {"route": "login", "title": "Sign in"}, {"route": "login"}):
+		before = dict(context)
+		module.update_website_context(context)
+		assert context.get("title") == before.get("title")

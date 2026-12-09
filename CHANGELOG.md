@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.13
+
+- The rental box of a product page fits a phone screen. On screens narrower than 576 px the product details take the whole card
+  (Webshop left them at 90 percent, so the rental box and the price tiles ended about 32 px short of the card's edge with an uneven
+  right padding), the date and the time fields stack, so the date field no longer shows only "О...", the price line "(3,500.00 /
+  Година)" moves to the next line as a whole instead of breaking inside its brackets, and the price tiles are one row each, so
+  "ЗА 1 ТИЖДЕНЬ" stays on one line. Wider screens do not change.
+- The title of the login page (the browser tab) is translated: a Ukrainian page showed the English "Login" while the other pages
+  were translated.
+
 ## 0.3.12
 
 - The product list (the list view of All Products) no longer scrolls sideways on a phone for a signed-in customer. The buttons "Add to

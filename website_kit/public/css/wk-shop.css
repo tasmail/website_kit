@@ -169,3 +169,19 @@ body.wk-shop {
 	.wk-shop #page-cart .cart-container .cart-table td .d-flex { flex-wrap: wrap; }
 	.wk-shop #page-cart .cart-container .cart-table .cart-items textarea { inline-size: 100%; min-inline-size: 0; }
 }
+
+/* The rental box of a product page on a phone (the markup is written by the booking app into the product description). Webshop's
+ * `.product-container .product-details { max-width: 90% !important }` below 790px leaves the box and the price tiles about 32 px
+ * narrower than the card, with an uneven right padding, and the date field (a column of 77 px beside the time select) showed only
+ * "О…". Below 576 px the details column takes the whole card, the price line moves as a whole instead of breaking inside its brackets,
+ * the tiles are one row each (name at the start, price at the end, neither breaks) and the date and the time fields stack. The
+ * booking sheet is linked after this one, so its `.fb-shell` rules are outranked with `.wk-shop .fb-shell`. */
+@media (max-width: 575.98px) {
+	.wk-shop .product-container .product-details { max-inline-size: 100% !important; }
+	.wk-shop .product-price .formatted-price { white-space: nowrap; }
+	.wk-shop .fb-shell.fb-tiers { grid-template-columns: minmax(0, 1fr); }
+	.wk-shop .fb-shell .fb-tier { flex-flow: row wrap; justify-content: space-between; }
+	.wk-shop .fb-shell .fb-tier-name,
+	.wk-shop .fb-shell .fb-tier-price { white-space: nowrap; }
+	.wk-shop .fb-shell .fb-when-row { grid-template-columns: minmax(0, 1fr); }
+}

@@ -202,3 +202,32 @@ def test_a_form_field_of_the_shop_has_a_border_a_focus_ring_and_a_select_has_its
 		css,
 	)
 	assert re.search(r"(?m)^\.wk-shop select\.form-control \{ appearance: auto; \}", css)
+
+
+RENTAL_PHONE_RULES = [  # the whole phone block of the rental box of a product page: (selector, declarations)
+	(".wk-shop .product-container .product-details", "max-inline-size: 100% !important"),
+	(".wk-shop .product-price .formatted-price", "white-space: nowrap"),
+	(".wk-shop .fb-shell.fb-tiers", "grid-template-columns: minmax(0, 1fr)"),
+	(".wk-shop .fb-shell .fb-tier", "flex-flow: row wrap; justify-content: space-between"),
+	(".wk-shop .fb-shell .fb-tier-name,\n\t.wk-shop .fb-shell .fb-tier-price", "white-space: nowrap"),
+	(".wk-shop .fb-shell .fb-when-row", "grid-template-columns: minmax(0, 1fr)"),
+]
+
+
+def test_the_rental_box_fits_a_phone_screen_and_only_below_576_px():
+	"""Webshop's `.product-container .product-details { max-width: 90% !important }` (below 790px) left the rental box and the price tiles
+	32 px short of the card at 375 px, and the date field showed "О...". The booking sheet is linked after this one, so its `.fb-shell`
+	rules (one class less) must be outranked with the `.wk-shop` prefix; the rules sit in one `max-width: 575.98px` block after the
+	cart's, so a tablet and a desktop keep the stock layout."""
+	css = re.sub(
+		r"/\*.*?\*/", "", (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8"), flags=re.S
+	)
+	block = re.search(r"@media \(max-width: 575\.98px\) \{((?:(?!\n\}).)*product-details.*?)\n\}", css, flags=re.S)
+	assert block, "no phone block for the rental box"
+	rules = [
+		(m.group(1).strip(), m.group(2).strip().rstrip(";"))
+		for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", block.group(1))
+	]
+	assert rules == RENTAL_PHONE_RULES
+	outside = css.replace(block.group(0), "")
+	assert not re.search(r"fb-tier|fb-when|formatted-price|product-details", outside), "a rental rule outside the block"
