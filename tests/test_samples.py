@@ -114,6 +114,9 @@ PHONE_RULES = [  # the whole phone block of the cart: (selector, declarations)
 	(".cart-table .cart-item-image img", "max-block-size: 56px"),
 	(".cart-table td .d-flex", "flex-wrap: wrap"),
 	(".cart-table .cart-items textarea", "inline-size: 100%; min-inline-size: 0"),
+	(".cart-table tr > :first-child", "inline-size: 65% !important"),
+	(".cart-table tfoot th:empty", "display: none"),
+	(".cart-table tfoot th", "white-space: nowrap"),
 ]
 
 
@@ -206,7 +209,6 @@ def test_a_form_field_of_the_shop_has_a_border_a_focus_ring_and_a_select_has_its
 
 RENTAL_PHONE_RULES = [  # the whole phone block of the rental box of a product page: (selector, declarations)
 	(".wk-shop .product-container .product-details", "max-inline-size: 100% !important"),
-	(".wk-shop .product-price .formatted-price", "white-space: nowrap"),
 	(".wk-shop .fb-shell.fb-tiers", "grid-template-columns: minmax(0, 1fr)"),
 	(".wk-shop .fb-shell .fb-tier", "flex-flow: row wrap; justify-content: space-between"),
 	(".wk-shop .fb-shell .fb-tier-name,\n\t.wk-shop .fb-shell .fb-tier-price", "white-space: nowrap"),
@@ -230,4 +232,33 @@ def test_the_rental_box_fits_a_phone_screen_and_only_below_576_px():
 	]
 	assert rules == RENTAL_PHONE_RULES
 	outside = css.replace(block.group(0), "")
-	assert not re.search(r"fb-tier|fb-when|formatted-price|product-details", outside), "a rental rule outside the block"
+	assert not re.search(r"fb-tier|fb-when|product-details", outside), "a rental rule outside the block"
+
+
+PRODUCT_PHONE_RULES = [  # the whole phone block of the product page: (selector, declarations)
+	(
+		".wk-shop .product-container .item-cart .btn-add-to-cart",
+		"inline-size: auto; max-inline-size: 100%; white-space: normal",
+	),
+	(".wk-shop .product-price .formatted-price", "display: inline-block"),
+]
+
+
+def test_the_product_page_fits_a_phone_screen_and_only_below_576_px():
+	"""Webshop's `.product-container .item-cart .w-30-40 { width: 40% }` cut the label of "Add to Cart" to its first two words at 375
+	px, and the price in brackets broke inside the brackets. The button takes the width of its label (it wraps only when the label is
+	longer than the card). The price is `inline-block`, not `nowrap`: it moves to the next line as a whole, and a long unit still wraps
+	inside the line instead of sticking out of the card at 320 px. The selector of the button has one class more than Webshop's."""
+	css = re.sub(
+		r"/\*.*?\*/", "", (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8"), flags=re.S
+	)
+	block = re.search(r"@media \(max-width: 575\.98px\) \{((?:(?!\n\}).)*btn-add-to-cart.*?)\n\}", css, flags=re.S)
+	assert block, "no phone block for the product page"
+	rules = [
+		(m.group(1).strip(), m.group(2).strip().rstrip(";"))
+		for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", block.group(1))
+	]
+	assert rules == PRODUCT_PHONE_RULES
+	outside = css.replace(block.group(0), "")
+	assert not re.search(r"btn-add-to-cart\s*\{|formatted-price", outside), "a product rule outside the block"
+	assert "nowrap" not in block.group(1), "the price must not be forced onto one line"

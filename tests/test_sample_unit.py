@@ -98,7 +98,15 @@ def test_the_login_page_title_is_translated_and_no_other_title_is_touched(kit):
 	login = {"route": "login", "title": "Login"}
 	module.update_website_context(login)
 	assert login["title"] == "Увійти"
-	for context in ({"route": "about", "title": "Login"}, {"route": "login", "title": "Sign in"}, {"route": "login"}):
+	for context in (
+		{"route": "about", "title": "Login"},
+		{"route": "user/login", "title": "Login"},
+		{"route": "login-help", "title": "Login"},
+		{"route": "login", "title": "Sign in"},
+		{"route": "login", "title": "Login page"},
+		{"route": "login", "title": "Shop - Login"},  # Website Settings title_prefix is set: the title is left as it is
+		{"route": "login"},
+	):
 		before = dict(context)
 		module.update_website_context(context)
 		assert context.get("title") == before.get("title")

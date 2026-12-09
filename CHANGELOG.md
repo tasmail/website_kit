@@ -7,8 +7,12 @@
   right padding), the date and the time fields stack, so the date field no longer shows only "О...", the price line "(3,500.00 /
   Година)" moves to the next line as a whole instead of breaking inside its brackets, and the price tiles are one row each, so
   "ЗА 1 ТИЖДЕНЬ" stays on one line. Wider screens do not change.
+- The "Add to Cart" button of a product page is no longer cut to its first words on a phone: below 576 px it has the width of its label.
+  The price in brackets moves to the next line as a whole instead of breaking inside the brackets.
+- The shopping cart on a phone: the item table now fills its panel (it stopped about 40 px short), the notes field shows its whole
+  placeholder at 375 px (it showed only the first word), and the total "Усього ₴ 150.00" stays on one line.
 - The title of the login page (the browser tab) is translated: a Ukrainian page showed the English "Login" while the other pages
-  were translated.
+  were translated. When Website Settings has a title prefix, the title is "prefix - Login" and stays as it is.
 
 ## 0.3.12
 
