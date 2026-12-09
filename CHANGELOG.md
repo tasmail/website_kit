@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.11
+
+- A signed-in customer keeps the language of the site pages they last opened. Before, the language held only on the page opened with
+  the language button; every link after it (the page of a quotation after a request, the cart, the account pages) showed the language
+  of the customer's profile again. Now the site's pages remember the language of the last ready-made page the customer visited (the
+  language button changes it too), and the customer's own pages follow it: a customer whose profile language is English who opens the
+  Ukrainian home page sees Ukrainian in the shop and the account pages until they open an English page. While this remembered
+  language exists it is used instead of the profile language on the site's pages, also after signing out and in as another customer in
+  the same browser. A customer with nothing remembered keeps the language of their profile. Users of the Desk, guests and the Desk
+  pages are not affected.
+
 ## 0.3.10
 
 - The shopping cart no longer scrolls sideways on a phone. On screens narrower than 576 px the cart's panels use a smaller padding, the

@@ -15,7 +15,7 @@ try:  # Frappe 16
 except ImportError:  # Frappe 15
 	from frappe.tests.utils import FrappeTestCase as TestCase
 
-from website_kit import contact, install
+from website_kit import contact, install, runtime
 from website_kit.pages import blocks, policy, specs, sync
 from website_kit.pages.content import TEXT
 
@@ -34,10 +34,10 @@ V15_ONLY = unittest.skipIf(
 )
 
 
-def fetch(path, method="GET", headers=None, data=None, host=None, clear=True):
+def fetch(path, method="GET", headers=None, data=None, host=None, clear=True, cookies=None):
 	"""One request through the real Frappe application; the connection of the test is rebuilt afterwards (the app destroys it).
 
-	The website cache is cleared first unless `clear` is false (a test of the cache itself)."""
+	The website cache is cleared first unless `clear` is false (a test of the cache itself). `cookies` is a dict sent with the request."""
 	site, sites_path = frappe.local.site, frappe.local.sites_path
 	frappe.db.commit()
 	from frappe.website.utils import clear_website_cache
@@ -46,6 +46,8 @@ def fetch(path, method="GET", headers=None, data=None, host=None, clear=True):
 		clear_website_cache()
 	try:
 		client = Client(frappe.app.application, Response)
+		for name, value in (cookies or {}).items():
+			client.set_cookie(name, value, domain=host or site)
 		# the site is named by a header, so that the Host header can be any name the test wants to try
 		headers = {"Host": host or site, "X-Frappe-Site-Name": site, **(headers or {})}
 		response = client.open(path, method=method, headers=headers, data=data)
@@ -589,6 +591,117 @@ class TestAccountRoute(KitTestCase):
 
 	def test_the_header_of_a_stock_page_links_to_the_route(self):
 		self.assertIn('href="/account"', fetch("/wk-no-such-page")[1])
+
+
+class TestLanguageOfSignedInCustomer(KitTestCase):
+	"""A Website User who chose a language with the kit's button keeps it on links without `_lang`; the Desk and Desk users are not touched.
+
+	Real requests through the application, with a real session (`sid`) and the cookie `preferred_language` that the button leaves."""
+
+	PASSWORD = "Kit-lang-Test-1!"
+	USERS = {"kit-lang-portal@example.com": "Website User", "kit-lang-desk@example.com": "System User"}
+	PAGE = "/wk-no-such-page"  # the 404 page: the header and the message follow the language of the request
+	UK, EN = "Мій кабінет", "My account"
+
+	def setUp(self):
+		super().setUp()
+		from frappe.utils.password import update_password
+
+		for email, user_type in self.USERS.items():
+			roles = [{"role": "System Manager"}] if user_type == "System User" else []
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Kit",
+					"language": "uk",
+					"user_type": user_type,
+					"send_welcome_email": 0,
+					"roles": roles,
+				}
+			).insert(ignore_permissions=True)
+			update_password(email, self.PASSWORD)
+		frappe.db.commit()
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		for email in self.USERS:
+			frappe.delete_doc("User", email, force=True, ignore_permissions=True)
+		super().tearDown()
+
+	def sid(self, email):
+		status, _, headers = fetch("/api/method/login", method="POST", data={"usr": email, "pwd": self.PASSWORD})
+		self.assertEqual(status, 200)
+		return next(c.split(";")[0].removeprefix("sid=") for c in headers.getlist("Set-Cookie") if c.startswith("sid="))
+
+	def ask(self, email, path=None, cookie="en", method="GET", seen=None):
+		"""The page at `path` (the 404 page by default) as `email` with the cookie; `seen` collects the language of the request at its end."""
+		cookies = {"sid": self.sid(email)} if email else {}
+		if cookie:
+			cookies["preferred_language"] = cookie
+		real = runtime.after_request
+
+		def spy(response, request):
+			if seen is not None:
+				seen.append(frappe.local.lang)
+			return real(response, request)
+
+		with mock.patch.object(runtime, "after_request", spy):
+			return fetch(path or self.PAGE, method=method, cookies=cookies)
+
+	def test_the_cookie_wins_over_the_profile_for_a_website_user(self):
+		for cookie, shown, hidden in (("en", self.EN, self.UK), ("uk", self.UK, self.EN)):
+			seen = []
+			_, html, _ = self.ask("kit-lang-portal@example.com", cookie=cookie, seen=seen)
+			self.assertIn(shown, visible_text(html), cookie)
+			self.assertNotIn(hidden, visible_text(html), cookie)
+			self.assertEqual(seen, [cookie])
+
+	def test_the_translations_of_the_portal_follow_the_cookie(self):
+		"""Frappe's own `_()` in a portal page, not only the kit's texts."""
+		seen = []
+		_, html, _ = self.ask("kit-lang-portal@example.com", "/me", seen=seen)
+		self.assertEqual(seen, ["en"])
+		self.assertIn("My Account", visible_text(html))
+		_, html, _ = self.ask("kit-lang-portal@example.com", "/me", cookie="uk")
+		self.assertNotIn("My Account", visible_text(html))
+
+	def test_a_request_with_lang_keeps_what_frappe_decides(self):
+		_, html, _ = self.ask("kit-lang-portal@example.com", self.PAGE + "?_lang=uk")
+		self.assertIn(self.UK, visible_text(html))
+		_, html, _ = self.ask("kit-lang-portal@example.com", self.PAGE + "?_lang=en", cookie="uk")
+		self.assertIn(self.EN, visible_text(html))
+
+	def test_without_the_cookie_or_with_a_bad_one_the_profile_language_stays(self):
+		for cookie in (None, "de", "xx-YY"):
+			seen = []
+			_, html, _ = self.ask("kit-lang-portal@example.com", cookie=cookie, seen=seen)
+			self.assertEqual(seen, ["uk"], cookie)
+			self.assertIn(self.UK, visible_text(html))
+
+	def test_a_form_post_keeps_the_profile_language(self):
+		seen = []
+		self.ask("kit-lang-portal@example.com", method="POST", seen=seen)
+		self.assertEqual(seen, ["uk"])
+
+	def test_a_user_of_the_desk_keeps_the_profile_language_everywhere(self):
+		for path in (self.PAGE, "/app", "/api/method/ping"):
+			seen = []
+			self.ask("kit-lang-desk@example.com", path, seen=seen)
+			self.assertEqual(seen, ["uk"], path)
+
+	def test_the_desk_of_a_website_user_is_not_touched(self):
+		for path in ("/app", "/api/method/ping"):
+			seen = []
+			self.ask("kit-lang-portal@example.com", path, seen=seen)
+			self.assertEqual(seen, ["uk"], path)
+
+	def test_a_guest_is_left_to_frappe(self):
+		_, html, _ = self.ask(None, cookie="en")
+		self.assertIn(self.EN, visible_text(html))  # Frappe's own rule for guests: the cookie
+		seen = []
+		self.ask(None, cookie="de", seen=seen)
+		self.assertNotIn("uk", seen)  # an unknown cookie is not Ukrainian for a guest either
 
 
 def specs_hash(name, **changes):
