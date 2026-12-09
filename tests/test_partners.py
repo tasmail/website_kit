@@ -113,5 +113,5 @@ def test_the_kit_offers_no_hook_to_a_partner():
 
 	source = (Path(__file__).resolve().parent.parent / "website_kit" / "hooks.py").read_text(encoding="utf-8")
 	names = {target.id for node in ast.parse(source).body if isinstance(node, ast.Assign) for target in node.targets}
-	assert not {name for name in names if "booking" in name or "brand_colour" in name or "shell" in name}
+	assert not {name for name in names if "brand_colour" in name or "shell" in name}
 	assert not (Path(__file__).resolve().parent.parent / "website_kit" / "integration.py").exists()

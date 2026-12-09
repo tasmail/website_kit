@@ -122,6 +122,14 @@ def translate_sample_unit(context):
 		info["uom"] = frappe._(info["uom"], context=stockpage.UNIT_CONTEXT)
 
 
+def translate_login_title(context):
+	"""Frappe's login page sets its title to the English word "Login" and never translates it, so the tab of a Ukrainian page stayed English.
+
+	Only the page's own untouched title is translated, with Frappe's translation of "Login" in the language of the request."""
+	if context.get("title") == "Login":
+		context["title"] = frappe._("Login")
+
+
 def update_website_context(context):
 	"""Hook `update_website_context`: the stylesheet links, the `wk` template values and the robots meta tag."""
 	settings = _settings()
@@ -156,6 +164,8 @@ def update_website_context(context):
 	if shop_on:
 		values["body_class"] = f"{context.get('body_class') or ''} wk-shop".strip()
 		translate_sample_unit(context)
+	if str(route).strip("/") == "login":
+		translate_login_title(context)
 	if context.get("top_bar_items"):
 		from . import shop
 

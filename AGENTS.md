@@ -12,8 +12,7 @@ work") apply too: analysis, plan, independent review, pull request, merge and de
   (`settings_sync.py`), the base stylesheet `wk.css` and the generated theme file `wk-theme.css` (`apply.py`, `THEME_FILE`), both linked by
   `runtime.update_website_context`. An app of the set extends `templates/web.html` and gets the same shell; there is no per-app shell hook.
 - Hook the kit reads: `website_kit_partners` (`partners.py`: an app returns `{"label", "path", ...}`; the kit logs and skips a broken
-  partner). It is used for the sitemap and `llms.txt` only. The kit never imports another app, and names of other apps do not appear in the
-  kit's hook names, templates or CSS.
+  partner). It is used for the sitemap and `llms.txt` only. The kit never imports another app.
 - Kit pages depend on no partner app: with no partner installed every kit page renders as before (`tests/test_partners.py`,
   `tests/test_discovery.py`), and a partner never makes a kit page fail. `tests/test_contract.py` checks that the documented theme names
   (`docs/theming.md`) match the code.

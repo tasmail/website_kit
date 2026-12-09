@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.13
+
+- The rental box of a product page fits a phone screen. On screens narrower than 576 px the product details take the whole card
+  (Webshop left them at 90 percent, so the rental box and the price tiles ended about 32 px short of the card's edge with an uneven
+  right padding), the date and the time fields stack, so the date field no longer shows only "О...", and the price tiles are
+  one row each, so "ЗА 1 ТИЖДЕНЬ" stays on one line. Wider screens do not change.
+- The "Add to Cart" button of a product page is no longer cut to its first words on a phone: below 576 px it has the width of its label.
+  The price in brackets moves to the next line as a whole instead of breaking inside the brackets.
+- The shopping cart on a phone: the notes field shows its whole placeholder at 375 px (it showed only the first word), and the total
+  "Усього ₴ 150.00" stays on one line.
+- The title of the login page (the browser tab) is translated: a Ukrainian page showed the English "Login" while the other pages
+  were translated. When Website Settings has a title prefix, the title is "prefix - Login" and stays as it is.
+
 ## 0.3.12
 
 - The product list (the list view of All Products) no longer scrolls sideways on a phone for a signed-in customer. The buttons "Add to

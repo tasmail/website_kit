@@ -159,7 +159,10 @@ body.wk-shop {
 /* The cart on a phone: Webshop's item row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the
  * total row are wider than a 375 px screen, so the page scrolled sideways. Below 576 px the row and column gutters go, the panel gets
  * a smaller padding, and the item cell and the notes field are allowed to wrap and shrink. Webshop's bundle writes its cart rules under
- * `#page-cart`, and an id selector outranks `.wk-shop .cart-container ...`, so these rules carry `#page-cart` too. */
+ * `#page-cart`, and an id selector outranks `.wk-shop .cart-container ...`, so these rules carry `#page-cart` too. The hidden columns of
+ * the item row also stay in the table's column grid through the total row's empty cell and its `colspan="3"`, and the item cell had a
+ * 60 percent width of its own, which left the notes field 130 px wide (the placeholder cut to its first word) and wrapped the total.
+ * The item cell takes 65 percent, the empty cell of the total row is dropped and the total does not wrap. */
 @media (max-width: 575.98px) {
 	.wk-shop #page-cart .cart-container .row { margin-inline: 0; }
 	.wk-shop #page-cart .cart-container .row > [class*="col-"] { padding-inline: 0; }
@@ -168,4 +171,30 @@ body.wk-shop {
 	.wk-shop #page-cart .cart-container .cart-table .cart-item-image img { max-block-size: 56px; }
 	.wk-shop #page-cart .cart-container .cart-table td .d-flex { flex-wrap: wrap; }
 	.wk-shop #page-cart .cart-container .cart-table .cart-items textarea { inline-size: 100%; min-inline-size: 0; }
+	.wk-shop #page-cart .cart-container .cart-table tr > :first-child { inline-size: 65% !important; }
+	.wk-shop #page-cart .cart-container .cart-table tfoot th:empty { display: none; }
+	.wk-shop #page-cart .cart-container .cart-table tfoot th { white-space: nowrap; }
+}
+
+/* The product page on a phone: Webshop gives the "Add to Cart" button a width of 40 percent (`.w-30-40`), so the label was cut to its first two words
+ * and the button gets the width of its label (it wraps only when the label is longer than the card); the price in brackets moves to the
+ * next line as a whole instead of breaking inside its brackets, and a longer one still wraps inside the line. */
+@media (max-width: 575.98px) {
+	.wk-shop .product-container .item-cart .btn-add-to-cart { inline-size: auto; max-inline-size: 100%; white-space: normal; }
+	.wk-shop .product-price .formatted-price { display: inline-block; }
+}
+
+/* The rental box of a product page on a phone (the markup is written by the booking app into the product description). Webshop's
+ * `.product-container .product-details { max-width: 90% !important }` below 790px leaves the box and the price tiles about 32 px
+ * narrower than the card, with an uneven right padding, and the date field (a column of 77 px beside the time select) showed only
+ * "О…". Below 576 px the details column takes the whole card, the price line moves as a whole instead of breaking inside its brackets,
+ * the tiles are one row each (name at the start, price at the end, neither breaks) and the date and the time fields stack. The
+ * booking sheet is linked after this one, so its `.fb-shell` rules are outranked with `.wk-shop .fb-shell`. */
+@media (max-width: 575.98px) {
+	.wk-shop .product-container .product-details { max-inline-size: 100% !important; }
+	.wk-shop .fb-shell.fb-tiers { grid-template-columns: minmax(0, 1fr); }
+	.wk-shop .fb-shell .fb-tier { flex-flow: row wrap; justify-content: space-between; }
+	.wk-shop .fb-shell .fb-tier-name,
+	.wk-shop .fb-shell .fb-tier-price { white-space: nowrap; }
+	.wk-shop .fb-shell .fb-when-row { grid-template-columns: minmax(0, 1fr); }
 }
