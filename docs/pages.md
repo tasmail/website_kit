@@ -185,6 +185,27 @@ Known limits with the switch off, left as they are: the menu entry "Home", the b
 the home page, so they lead to the site's own home (the login page for a guest), and the hreflang pairs of the Home pages name `/`
 as the Ukrainian alternate of `/en` although the Ukrainian Home page is then at `/home`.
 
+## The language of a signed-in customer
+
+The language button of the kit leads to `?_lang=<code>` (or to the twin page), and the page keeps the choice in the
+`preferred_language` cookie. Frappe reads `_lang` first and then, for a signed-in user, the language of the User (else of System
+Settings); the cookie decides for guests only. So a customer who chose English kept English only on the page that carried `_lang`,
+and every link without it (the redirect to `/quotations/<name>` after a request, the cart, the portal) showed the language of their
+profile again.
+
+`website_kit/language.py` (a `before_request` hook, after Frappe has set the request language and before the page is built) sets the
+request language to the cookie when all of this holds, and does nothing otherwise:
+
+- the user is signed in and has the user type Website User (a user of the Desk, and a guest, keep Frappe's own choice);
+- the request is a GET for a page of the website: not `/app`, `/desk`, `/api`, `/assets`, `/files`, `/private`, `/socket.io`
+  (`runtime.NOT_PUBLIC_PREFIXES`), and a form post or a call of the page's script keeps the language of the profile;
+- the request has no `_lang` (an explicit `?_lang=` always wins);
+- the cookie is one of the kit's languages, `uk` or `en`; any other value is ignored.
+
+Nothing is written: the profile of the user and the cookie are not changed. The cookie of a customer who never used the button is not
+set, so their profile language applies as before. Frappe keeps a rendered page by path and language, so the page of each language is a
+separate entry in its cache.
+
 ## Measured (Frappe 15.128.0, Builder 1.36.6, preset `clear`)
 
 `scripts/check_pages.py` fetches each page and the stylesheets and scripts it links, and sums the gzip size of the documents.

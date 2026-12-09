@@ -166,13 +166,14 @@ def update_website_context(context):
 NOT_PUBLIC_PREFIXES = ("/app", "/api", "/assets", "/files", "/private", "/socket.io", "/desk")
 
 
+def is_public_path(path: str) -> bool:
+	"""True for a path of the public website: not the Desk, the API, assets or file downloads (whole segments)."""
+	return not any(path == prefix or path.startswith(prefix + "/") for prefix in NOT_PUBLIC_PREFIXES)
+
+
 def is_public_html(response, request) -> bool:
 	"""True for an HTML page of the public website: not the Desk, the API, assets or file downloads."""
-	path = getattr(request, "path", "") or ""
-	not_public = any(
-		path == prefix or path.startswith(prefix + "/") for prefix in NOT_PUBLIC_PREFIXES
-	)  # whole segments
-	return response.mimetype == "text/html" and not not_public
+	return response.mimetype == "text/html" and is_public_path(getattr(request, "path", "") or "")
 
 
 def is_https(request) -> bool:

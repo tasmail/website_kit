@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.11
+
+- A signed-in customer keeps the language they chose with the language button. Before, the choice held only on the page opened with the
+  button; every link after it (the page of a quotation after a request, the cart, the account pages) showed the language of the
+  customer's profile again. Now a customer who chose Ukrainian or English with the button sees that language on the site's pages until
+  they choose the other one. Users of the Desk, guests and the Desk pages are not affected, and a customer who never used the button
+  keeps the language of their profile.
+
 ## 0.3.10
 
 - The shopping cart no longer scrolls sideways on a phone. On screens narrower than 576 px the cart's panels use a smaller padding, the
