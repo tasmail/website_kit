@@ -146,6 +146,16 @@ body.wk-shop {
 	}
 }
 
+/* The list view of a signed-in customer on a phone: Webshop puts the name and the cart buttons in one non-wrapping row, so the buttons
+ * ("Add to Cart", or the count and "Go to Cart" once the item is in the cart, each at least 135 px wide) were squeezed into a column of
+ * about 65 px and stuck out of the screen (the page scrolled sideways, up to 447 px at 375 px, from 320 to 768 px). Below 768 px the
+ * buttons get a line of their own under the name, aligned to the end, and may wrap. The button stays visible, as Webshop shows it on a
+ * touch screen. */
+@media (max-width: 48em) {
+	.wk-shop .list-row > .list-image + div > div:first-child { flex-wrap: wrap; }
+	.wk-shop .list-row .cart-action-container { flex: 1 1 100%; max-inline-size: 100%; flex-wrap: wrap; justify-content: flex-end; margin-block-start: 0.5rem; }
+}
+
 /* The cart on a phone: Webshop's item row (a 100 px picture, the title, the notes field, a quantity cell that does not wrap) and the
  * total row are wider than a 375 px screen, so the page scrolled sideways. Below 576 px the row and column gutters go, the panel gets
  * a smaller padding, and the item cell and the notes field are allowed to wrap and shrink. Webshop's bundle writes its cart rules under

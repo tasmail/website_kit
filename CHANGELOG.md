@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.12
+
+- The product list (the list view of All Products) no longer scrolls sideways on a phone for a signed-in customer. The buttons "Add to
+  Cart" and "Go to Cart" were squeezed beside the product name and stuck out of the screen (the page was 447 px wide at 375 px in
+  Ukrainian, 421 px in English). On screens narrower than 769 px the buttons get a line of their own under the name, at the end of the
+  row, and stay visible. Wider screens and the grid view do not change.
+
 ## 0.3.11
 
 - A signed-in customer keeps the language of the site pages they last opened. Before, the language held only on the page opened with

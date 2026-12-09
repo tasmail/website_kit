@@ -139,6 +139,36 @@ def test_the_cart_fits_a_phone_screen_and_only_below_576_px():
 	assert "cart-container" not in css.replace(block.group(0), ""), "a cart rule outside the phone block"
 
 
+LIST_PHONE_RULES = [  # the whole phone block of the list view: (selector, declarations)
+	(".wk-shop .list-row > .list-image + div > div:first-child", "flex-wrap: wrap"),
+	(
+		".wk-shop .list-row .cart-action-container",
+		"flex: 1 1 100%; max-inline-size: 100%; flex-wrap: wrap; justify-content: flex-end; margin-block-start: 0.5rem",
+	),
+]
+
+
+def test_the_product_list_fits_a_phone_screen_and_only_below_769_px():
+	"""A signed-in customer sees Webshop's cart buttons in the list view (at least 135 px each, "Go to Cart" and a count once the item is
+	in the cart) in a column of about 65 px beside the name, so the page was 447 px wide at 375 px (uk) and 421 px (en), and still
+	wider than the screen up to 768 px. Below 769 px the action cell gets a line of its own under the name and may wrap; the buttons
+	stay visible (no `display` or `visibility` rule), and the desktop keeps the stock row."""
+	css = re.sub(
+		r"/\*.*?\*/", "", (ROOT / "website_kit/public/css/wk-shop.css").read_text(encoding="utf-8"), flags=re.S
+	)
+	block = re.search(r"@media \(max-width: 48em\) \{((?:(?!\n\}).)*cart-action-container.*?)\n\}", css, flags=re.S)
+	assert block, "no phone block for the list"
+	rules = [
+		(m.group(1).strip(), m.group(2).strip().rstrip(";"))
+		for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", block.group(1))
+	]
+	assert rules == LIST_PHONE_RULES
+	assert not re.search(r"cart-action-container|btn-add-to-cart-list|go-to-cart", css.replace(block.group(0), "")), (
+		"outside the block"
+	)
+	assert not re.search(r"display|visibility", block.group(1)), "the buttons must stay visible"
+
+
 def test_the_shop_link_colour_does_not_reach_the_header_and_footer():
 	"""`.wk-shop a:not(.btn)` outranks `.wk-menu__link` and `.wk-footer a`, so the menu turned blue on shop pages (and the footer
 	link unreadable on a dark footer); the link colour is scoped to the page content."""
