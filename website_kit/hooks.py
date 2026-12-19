@@ -1,6 +1,6 @@
 app_name = "website_kit"
 app_title = "Website Kit"
-app_publisher = "FOSS-On-Line"
+app_publisher = "Andrii Tkachenko"
 app_description = "A default theme for Frappe sites: design tokens, five presets and self-hosted fonts"
 app_email = "foss@foss.ua"
 app_license = "AGPL-3.0-or-later"

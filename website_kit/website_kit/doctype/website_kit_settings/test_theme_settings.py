@@ -324,7 +324,7 @@ class TestThemeSettings(TestCase):
 	def test_the_mutating_methods_accept_post_only(self):
 		allowed = frappe.allowed_http_methods_for_whitelisted_func
 		for name in ("save_draft", "discard_draft", "restore_version", "reset_custom_css", "reset_to_preset"):
-			self.assertEqual(allowed[getattr(api, name)], ["POST"], name)
+			self.assertEqual(list(allowed[getattr(api, name)]), ["POST"], name)
 		for name in ("theme_data", "preview", "check_css", "duplicate_as_custom"):
 			self.assertIn("GET", allowed[getattr(api, name)], name)
 
