@@ -80,7 +80,7 @@ def test_hooks_name_existing_functions():
 			continue  # a module: `jinja.methods` registers every function it defines
 		source = (ROOT / (module.replace(".", "/") + ".py")).read_text(encoding="utf-8")
 		assert f"def {function}(" in source, dotted
-	assert 'app_license = "mit"' in text
+	assert 'app_license = "AGPL-3.0-or-later"' in text
 
 
 def test_hooks_register_every_before_request_function_in_one_assignment():
