@@ -3,7 +3,7 @@
 A default theme and standard pages for Frappe sites (a standard Frappe app, module `Website Kit`): design tokens, five
 ready-made presets, a self-hosted font set, Navbar and Footer templates on the stock Website Theme, Builder pages (Home,
 About, Contact, Privacy) in Ukrainian and English, a guarded contact form, and safe defaults (closed to search engines until the
-owner opens the site). MIT licence.
+owner opens the site). AGPL-3.0-or-later licence.
 
 ## Status
 
@@ -88,5 +88,6 @@ Indentation is tabs (as in Frappe); `ruff format` enforces it.
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md): the fonts keep their SIL OFL 1.1 licence, and any file
+Copyright (c) 2026 Andrii Tkachenko. Licensed under the GNU AGPL-3.0-or-later; versions released before this change remain available under the MIT licence they were published with.
+See [LICENSE](LICENSE) and [docs/licensing.md](docs/licensing.md): the fonts keep their SIL OFL 1.1 licence, and any file
 derived from Webshop or ERPNext stays GPL-3.0 in a separate directory (there is none today).
