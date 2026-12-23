@@ -212,7 +212,7 @@ jobs:
           export CHROME="$(which google-chrome)"
           for preset in clear market contrast night ledger custom; do
             (cd "$BENCH" && bench --site shop.localhost execute website_kit.probe.set_preset --args "['$preset']")
-            LABEL="$preset" node scripts/shop_layout_check.mjs http://shop.localhost:8001 "$RUNNER_TEMP/shop-shots"
+            LOGIN_NAVBAR=${{ matrix.frappe == '16' && '0' || '1' }} LABEL="$preset" node scripts/shop_layout_check.mjs http://shop.localhost:8001 "$RUNNER_TEMP/shop-shots"
           done
           pkill -f "serve --port 8001" || true
       # A site installed by a release before 0.3 holds the retired theme `Website Kit` (compiled by node here): a real `bench migrate`

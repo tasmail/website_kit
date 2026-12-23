@@ -36,13 +36,14 @@ const catalogue = await fetch(new URL("/api/method/webshop.webshop.api.get_produ
 }).then((r) => r.json());
 const productRoute = "/" + catalogue.message.items[0].route;
 
+// LOGIN_NAVBAR=0 leaves out the pages Frappe 16 renders without a navbar, which is how the kit sheets and header reach a stock
+// page: the login page and the stock 404 page (this site has no Builder; /search is gone in Frappe 16 and answers 404 too).
+const withNavbarless = process.env.LOGIN_NAVBAR !== "0";
 const PAGES = [
 	["/all-products", "list"],
 	[productRoute, "page"],
-	["/search?search=mug", "page"],
 	["/cart", "page"],
-	["/login", "page"],
-	["/no-such-page-for-the-check", "page"],
+	...(withNavbarless ? [["/search?search=mug", "page"], ["/login", "page"], ["/no-such-page-for-the-check", "page"]] : []),
 ];
 
 async function common(page, where, themed, builder = false) {
