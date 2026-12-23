@@ -310,9 +310,10 @@ class TestShop(TestCase):
 			frappe.delete_doc("Website Item", name, ignore_permissions=True, force=True)
 		self.assertTrue(shop.has_products())
 		self.assertEqual(len(shop.visible_menu(self.menu_items())), 2)
+		# `_functions`: Frappe 16 looks into the queue before it adds its own flush of the document cache
 		with (
 			mock.patch.object(shop, "clear_website_pages") as cleared,
-			mock.patch.object(frappe.db, "after_commit", mock.Mock(add=lambda fn: fn())),
+			mock.patch.object(frappe.db, "after_commit", mock.Mock(add=lambda fn: fn(), _functions=[])),
 		):
 			frappe.delete_doc("Website Item", names[-1], ignore_permissions=True, force=True)
 		cleared.assert_called_once()
@@ -345,7 +346,7 @@ class TestShop(TestCase):
 		shop.enable_shop()
 		shop.load_samples()
 		queued = []
-		with mock.patch.object(frappe.db, "after_commit", mock.Mock(add=queued.append)):
+		with mock.patch.object(frappe.db, "after_commit", mock.Mock(add=queued.append, _functions=queued)):
 			item = frappe.get_doc("Website Item", {"item_code": samples.item_code("mug")})
 			item.short_description = "changed"
 			item.save(ignore_permissions=True)  # many published items: no flip
@@ -538,7 +539,8 @@ class TestShop(TestCase):
 		self.assertEqual(api.shop_status()["published"], len(samples.ITEMS))
 		api.remove_samples()
 		for name in ("enable_shop", "load_samples", "remove_samples", "personalize"):
-			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[getattr(api, name)], ["POST"], name)
+			methods = frappe.allowed_http_methods_for_whitelisted_func[getattr(api, name)]
+			self.assertEqual(list(methods), ["POST"], name)  # a list in Frappe 15, a tuple in Frappe 16
 		for name in ("shop_status", "enable_shop", "load_samples", "remove_samples", "personalize"):
 			self.assertIn(getattr(api, name), frappe.whitelisted)
 			self.assertNotIn(getattr(api, name), frappe.guest_methods)
