@@ -125,3 +125,10 @@ def test_the_primary_button_text_beats_frappes_btn_btn_primary_rule():
 	primary of the dark preset (the 404 page's "Back to Home", 2.2:1)."""
 	rule = re.search(r"(?m)^\.btn-primary,\n\.btn\.btn-primary,[^{]*\{([^}]*)\}", BASE_CSS)
 	assert rule and "color: var(--wk-color-primary-contrast)" in rule.group(1)
+
+
+def test_frappe_16_pages_get_the_top_margin_of_frappe_15_back():
+	"""Frappe 16 renders `<main class="container">` without Frappe 15's `my-4`: the cart and booking headings sat against the header.
+	The rule matches only that markup and leaves the pages of the kit shell alone."""
+	rule = re.search(r"(?m)^body:not\(\.wk-shell\) main\.container:not\(\.my-4\) \{([^}]*)\}", BASE_CSS)
+	assert rule and rule.group(1).strip() == "margin-top: 1.5rem;"  # Bootstrap's my-4

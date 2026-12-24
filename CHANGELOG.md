@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.15
+
+- Frappe 16: the heading of the shopping cart and of the booking page has the same space under the header as on Frappe 15 again.
+  Frappe 16 dropped the top margin of the page content, so on a page without a breadcrumb the heading sat 16 px closer to the
+  header. Pages with a breadcrumb, the login, password and "page not found" pages and Frappe 15 sites do not change.
+
 ## 0.3.14
 
 - Frappe 16: the login page (also its sign-up and password-reminder forms), the page that sets a new password and the stock "page not
