@@ -41,7 +41,7 @@ def test_the_header_link_is_the_route_that_decides():
 	assert (PKG / "www" / "account.html").is_file() and (PKG / "www" / "account.py").is_file()
 
 
-def load_route(monkeypatch, user, user_type, default_path="/app/home"):
+def load_route(monkeypatch, user, user_type, default_path="/app/home", form_dict=None):
 	"""`www/account.py` loaded against a stand-in `frappe` for one signed-in (or guest) request."""
 
 	class Redirect(Exception):
@@ -61,6 +61,7 @@ def load_route(monkeypatch, user, user_type, default_path="/app/home"):
 	apps.get_default_path = get_default_path
 	frappe = types.ModuleType("frappe")
 	frappe.session = types.SimpleNamespace(user=user)
+	frappe.form_dict = form_dict or {}
 	frappe.get_cached_value = lambda doctype, name, field: user_type
 	frappe.local = types.SimpleNamespace(flags=types.SimpleNamespace())
 	frappe.Redirect = Redirect
@@ -73,8 +74,8 @@ def load_route(monkeypatch, user, user_type, default_path="/app/home"):
 	return module, frappe
 
 
-def where(monkeypatch, user, user_type, default_path="/app/home"):
-	module, frappe = load_route(monkeypatch, user, user_type, default_path)
+def where(monkeypatch, user, user_type, default_path="/app/home", form_dict=None):
+	module, frappe = load_route(monkeypatch, user, user_type, default_path, form_dict)
 	assert module.no_cache == 1  # the answer depends on who asks
 	try:
 		module.get_context({})
@@ -108,3 +109,14 @@ def test_the_open_robots_text_of_the_earlier_releases_is_still_the_kits_own():
 	assert "/account" not in old and "Disallow: /me\n" in old
 	assert seo.is_generated(old)
 	assert seo.robots_change(old, True) == seo.ROBOTS_OPEN
+
+
+def test_a_guest_keeps_the_language_of_the_request_on_the_way_to_the_login_form(monkeypatch):
+	"""Frappe reads `_lang` for one request only, so the redirect carries it to the login form (a language the kit has pages in)."""
+	assert account.target("Guest", None, lang="uk") == "/login?redirect-to=/account&_lang=uk"
+	assert account.target("Guest", None, lang="en") == "/login?redirect-to=/account&_lang=en"
+	for other in (None, "", "de", "uk&x=1", "../uk"):
+		assert account.target("Guest", None, lang=other) == account.LOGIN
+	assert account.target("c@example.com", "Website User", lang="uk") == "/me"  # a signed-in user: as before
+	assert where(monkeypatch, "Guest", None, form_dict={"_lang": "uk"}) == "/login?redirect-to=/account&_lang=uk"
+	assert where(monkeypatch, "Guest", None, form_dict={"_lang": "<x>"}) == account.LOGIN

@@ -25,5 +25,5 @@ def get_context(context):
 	user = frappe.session.user
 	user_type = None if user == "Guest" else frappe.get_cached_value("User", user, "user_type")
 	where = None if user_type == "Website User" else desk_path(user)
-	frappe.local.flags.redirect_location = account.target(user, user_type, where)
+	frappe.local.flags.redirect_location = account.target(user, user_type, where, frappe.form_dict.get("_lang"))
 	raise frappe.Redirect(302)
