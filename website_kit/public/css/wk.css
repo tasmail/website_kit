@@ -72,6 +72,12 @@ body {
  * class (`website_kit.stockpage.shell_values`), so they keep the page background of the rest of the site. */
 body.wk-shell { background: var(--wk-color-bg); }
 
+/* Frappe 16 dropped the `my-4` of the page's `<main class="container">` (templates/web.html), so on a page without a breadcrumb, such
+ * as the cart and the booking page, the heading sat 16 px closer to the header than on Frappe 15. Frappe 15 keeps the class, so only
+ * Frappe 16 matches; on a page with a breadcrumb the margin collapses with the breadcrumb's, as on Frappe 15. The login, password and
+ * 404 pages of the kit shell keep their look. */
+body:not(.wk-shell) main.container:not(.my-4) { margin-top: 1.5rem; }
+
 /* Frappe 16's login and password pages colour their text, fields and buttons with Frappe 16's own scales (`text-ink-gray-9`,
  * `--surface-gray-2`, `.es-button`), which are fixed light-theme values: on a dark preset the heading "Sign In" was near-black on the
  * dark page (1.01:1). On those pages (the class `wk-shell`, Frappe 16 only) the grey scales follow the kit tokens and the solid button
