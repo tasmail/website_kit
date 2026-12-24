@@ -259,6 +259,9 @@ def test_the_product_page_fits_a_phone_screen_and_only_below_576_px():
 		for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", block.group(1))
 	]
 	assert rules == PRODUCT_PHONE_RULES
-	outside = css.replace(block.group(0), "")
-	assert not re.search(r"btn-add-to-cart\s*\{|formatted-price", outside), "a product rule outside the block"
+	# On a wider screen the button is only kept from being narrower than its label (a longer label was cut off at its end).
+	wide = "@media (min-width: 576px) {\n\t.wk-shop .product-container .item-cart .btn-add-to-cart { min-inline-size: max-content; }\n}"
+	assert wide in css
+	outside = css.replace(block.group(0), "").replace(wide, "")
+	assert not re.search(r"btn-add-to-cart\s*\{|formatted-price", outside), "a product rule outside the blocks"
 	assert "nowrap" not in block.group(1), "the price must not be forced onto one line"

@@ -62,6 +62,27 @@ def replaces_head(route) -> bool:
 	return str(route or "").strip("/") in HEAD_REPLACED
 
 
+# Frappe's own pages that Frappe 16 renders without the site's navbar or footer (Frappe 15 renders both): the login page shows the
+# navbar only with the language picker of Website Settings, the password page and the stock 404 page show neither. The kit's
+# stylesheets reach the login and password pages through the navbar, so those pages lost the kit's look too. Frappe 16 renders the
+# template the website context names, so `shell_values` points such a page at `SHELL_TEMPLATE`, which extends it and gives both blocks
+# back. The 403 page (`www/message.html`) is left out: Frappe 15 also hides the header and footer of that full-page message.
+SHELL_PAGES = ("www/login.html", "www/update-password.html", "www/404.html")
+SHELL_TEMPLATE = "website_kit/templates/wk_shell.html"
+
+
+def shell_values(template, frappe_version: str, body_class: str = "") -> dict:
+	"""The website context values that render a page of `SHELL_PAGES` with the navbar and footer on Frappe 16 or later; empty for any
+	other page or an older Frappe (Frappe 15 renders the page's own source and would ignore the template anyway).
+
+	The body also gets the class `wk-shell`: Frappe 16's 404 page paints the body grey in an inline style, which the kit sheet
+	outranks only with that class."""
+	major = str(frappe_version).split(".")[0]
+	if template not in SHELL_PAGES or not major.isdigit() or int(major) < 16:
+		return {}
+	return {"template": SHELL_TEMPLATE, "wk_shell_page": template, "body_class": f"{body_class or ''} wk-shell".strip()}
+
+
 def links(base_css: str, theme_css: str = "", shop_css: str = "") -> str:
 	"""The stylesheet links: the base sheet, the generated token file, and the shop sheet on shop pages.
 

@@ -535,7 +535,8 @@
 		"wk-contact__flush",
 		"wk-contact__small",
 		"wk-contact__label",
-		"wk-contact__trap"
+		"wk-contact__trap",
+		"wk-shell"
 	],
 	"messages": {
 		"too-large": "The CSS is larger than {0} KB.",

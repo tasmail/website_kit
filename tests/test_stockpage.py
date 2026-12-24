@@ -123,3 +123,49 @@ def test_a_stock_page_keeps_the_language_it_was_asked_for_in_the_cookie():
 	assert "_lang=(uk|en)" in html and "preferred_language=" in html and html.count("<script") == 1
 	assert "preferred_language" not in stockpage.scripts(guard=False, messages={})
 	assert len(html) < 1200
+
+
+def test_frappe_16_renders_its_login_password_and_404_pages_through_the_kit_shell():
+	for template in stockpage.SHELL_PAGES:
+		assert stockpage.shell_values(template, "16.3.0") == {
+			"template": stockpage.SHELL_TEMPLATE,
+			"wk_shell_page": template,
+			"body_class": "wk-shell",
+		}
+		assert stockpage.shell_values(template, "16.3.0", "wk-shop")["body_class"] == "wk-shop wk-shell"
+		assert stockpage.shell_values(template, "17.0.0-dev") != {}
+		assert stockpage.shell_values(template, "15.88.1") == {}  # Frappe 15 renders the navbar and footer itself
+		assert stockpage.shell_values(template, "") == {}
+	# The 403 message keeps Frappe's full-page look, as on Frappe 15; other pages are not touched.
+	for template in ("www/message.html", "www/me.html", "templates/generators/item/item.html", None):
+		assert stockpage.shell_values(template, "16.3.0") == {}
+
+
+def test_the_shell_template_gives_back_the_navbar_and_footer_a_page_left_out():
+	jinja2 = pytest.importorskip("jinja2")
+	pkg = Path(stockpage.__file__).resolve().parent
+	shell = (pkg / "templates" / "wk_shell.html").read_text(encoding="utf-8")
+	templates = {
+		stockpage.SHELL_TEMPLATE: shell,
+		"base.html": "{% block navbar %}NAV{% endblock %}|{% block content %}{% endblock %}|{% block footer %}FOOT{% endblock %}",
+		"www/login.html": '{% extends "base.html" %}{% block navbar %}{% if show_language_picker %}{{ super() }}{% endif %}{% endblock %}'
+		"{% block content %}LOGIN{% endblock %}",
+		"www/404.html": '{% extends "base.html" %}{% block navbar %}{% endblock %}{% block footer %}{% endblock %}'
+		"{% block content %}404{% endblock %}",
+	}
+	env = jinja2.Environment(loader=jinja2.DictLoader(templates))
+	calls = []
+
+	def web_block(name, values, **kwargs):
+		calls.append(name)
+		return f"<{name}:{values['brand']}>"
+
+	def render(page, **context):
+		values = {"web_block": web_block, "_context_dict": {"brand": "Demo"}, "wk_shell_page": page, **context}
+		return env.get_template(stockpage.SHELL_TEMPLATE).render(values).strip()
+
+	assert render("www/login.html", navbar_template="WK Navbar", footer_template="WK Footer") == (
+		"<WK Navbar:Demo>|LOGIN|<WK Footer:Demo>"
+	)
+	assert render("www/404.html") == "<Standard Navbar:Demo>|404|<Standard Footer:Demo>"
+	assert calls == ["WK Navbar", "WK Footer", "Standard Navbar", "Standard Footer"]

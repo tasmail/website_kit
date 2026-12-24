@@ -11,6 +11,7 @@ PKG = Path(__file__).resolve().parent
 FILE_GLOBS = (
 	"website_kit/web_template/*/*.html",
 	"website_kit/web_template/*/*.json",
+	"templates/*.html",
 	"public/css/*.css",
 	"translations/*",
 )

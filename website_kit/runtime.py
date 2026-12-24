@@ -164,6 +164,14 @@ def update_website_context(context):
 	if shop_on:
 		values["body_class"] = f"{context.get('body_class') or ''} wk-shop".strip()
 		translate_sample_unit(context)
+	# Frappe 16: its login, password and 404 pages get the navbar and footer back (see stockpage.SHELL_PAGES).
+	values.update(
+		stockpage.shell_values(
+			context.get("template"),
+			getattr(frappe, "__version__", ""),
+			values.get("body_class") or context.get("body_class"),
+		)
+	)
 	if str(route).strip("/") == "login":
 		translate_login_title(context)
 	if context.get("top_bar_items"):

@@ -9,6 +9,7 @@ really ships.
 import importlib
 import sys
 import types
+from pathlib import Path
 from types import SimpleNamespace
 
 SETTINGS = "Webshop Settings"
@@ -189,3 +190,39 @@ def test_the_patch_leaves_a_site_without_samples_and_a_chosen_option_alone(kit):
 	assert db.writes == [] and cleared == [1, 1]
 	db, _ = run_patch(kit, samples=True, allow_items_not_in_stock=1)
 	assert db.writes == []
+
+
+def test_the_samples_use_the_tree_root_of_the_site_whatever_its_language(kit, monkeypatch):
+	"""ERPNext names the roots of its trees in the language of the setup: on a site set up in Ukrainian the root Item Group is
+	"Усі групи номенклатури", and a sample group under "All Item Groups" failed the link check. The root is looked up."""
+	nestedset = types.ModuleType("frappe.utils.nestedset")
+	nestedset.get_root_of = {"Item Group": "Усі групи номенклатури", "Customer Group": "Усі групи клієнтів"}.get
+	monkeypatch.setitem(sys.modules, "frappe.utils.nestedset", nestedset)
+	shop, db = make_shop(kit)
+	db.exists = lambda doctype, name=None: False  # nothing of the samples exists yet
+	db.get_value = lambda *args, **kwargs: None
+	made = []
+	sys.modules["frappe"].get_doc = lambda values: made.append(values) or Doc(values)
+	shop._create_samples("Standard Selling", [])
+	assert [values["parent_item_group"] for values in made if values["doctype"] == "Item Group"] == [
+		"Усі групи номенклатури"
+	]
+	assert "All Item Groups" not in Path(shop.__file__).read_text(encoding="utf-8")
+
+
+def test_the_default_customer_group_is_always_a_leaf(kit):
+	"""ERPNext refuses a customer in a group of groups, so the shop's customer group is "Individual" or another leaf group (on a site
+	set up in Ukrainian "Individual" does not exist), never the root of the tree."""
+	shop, db = make_shop(kit)
+	asked = []
+
+	def get_value(doctype, filters, field, **kwargs):
+		asked.append(filters)
+		return "Фізична особа"
+
+	db.get_value = get_value
+	db.exists = lambda doctype, filters=None: False
+	assert shop.default_customer_group() == "Фізична особа"
+	assert asked == [{"is_group": 0}]
+	db.exists = lambda doctype, filters=None: filters == {"name": "Individual", "is_group": 0}
+	assert shop.default_customer_group() == "Individual"

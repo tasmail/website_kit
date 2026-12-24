@@ -142,7 +142,7 @@ class TestShop(TestCase):
 				"doctype": "Item",
 				"item_code": "WK-OWN-FILES",
 				"item_name": "Own",
-				"item_group": "All Item Groups",
+				"item_group": shop.root_of("Item Group"),
 				"stock_uom": "Nos",
 				"is_stock_item": 0,
 			}
@@ -242,7 +242,7 @@ class TestShop(TestCase):
 				"doctype": "Item",
 				"item_code": "WK-OWN-ITEM",
 				"item_name": "Own",
-				"item_group": "All Item Groups",
+				"item_group": shop.root_of("Item Group"),
 				"stock_uom": "Nos",
 				"is_stock_item": 0,
 			}
@@ -263,7 +263,7 @@ class TestShop(TestCase):
 						"doctype": "Customer",
 						"customer_name": "WK test customer",
 						"customer_group": shop.default_customer_group(),
-						"territory": "All Territories",
+						"territory": shop.root_of("Territory"),
 					}
 				)
 				.insert(ignore_permissions=True)
