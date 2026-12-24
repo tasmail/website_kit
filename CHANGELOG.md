@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.14
+
+- Frappe 16: the login page (also its sign-up and password-reminder forms), the page that sets a new password and the stock "page not
+  found" page show the site's header and footer again, in the site's look. Frappe 16 renders these pages of its own without them (the
+  login page shows the header only with Frappe's language picker), and the site's stylesheets reach the login page through the header,
+  so the page also lost the site's fonts and colours and the footer showed as a bulleted list. Frappe 15 sites do not change. The
+  "access denied" page keeps its full-page look, as on Frappe 15.
+- Frappe 16: the selected list toggle of the catalogue shows its icon, and the bag icon of the "Add to Cart" button of a product page
+  shows; both were drawn in the colour of the button.
+- The "Add to Cart" button of a product page is never narrower than its label on a wider screen: a longer label ("Додати до
+  пропозиції" of a site that takes quotations) was cut off at its end. A label that fits keeps the width it had.
+- Sample products load on a site set up in Ukrainian: the sample group was put under the English "All Item Groups", which such a
+  site names "Усі групи номенклатури", so loading failed. The top group of the site is used, whatever its name; the same for the
+  customer group the shop falls back to.
+- A guest who opens the account link with a language in the address (`?_lang=uk`) gets the login form in that language.
+
 ## 0.3.13
 
 - The rental box of a product page fits a phone screen. On screens narrower than 576 px the product details take the whole card
