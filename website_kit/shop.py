@@ -173,18 +173,19 @@ def default_price_list(currency: str) -> str:
 
 
 def root_of(doctype: str) -> str | None:
-	"""The root of a tree (Item Group, Customer Group): ERPNext names it in the language of the setup ("Усі групи номенклатури" on a
+	"""The root of a tree (the Item Group of the samples hangs under it): ERPNext names it in the language of the setup ("Усі групи номенклатури" on a
 	site set up in Ukrainian), so it is looked up, never assumed to be the English name."""
 	from frappe.utils.nestedset import get_root_of
 
 	return get_root_of(doctype)
 
 
-def default_customer_group() -> str:
-	"""ERPNext's "Individual", else the root of the tree (as before, now also under its translated name), else any leaf group."""
-	if frappe.db.exists("Customer Group", "Individual"):
+def default_customer_group() -> str | None:
+	"""ERPNext's "Individual", else a leaf group of the site (ERPNext names its groups in the language of the setup). Never the root
+	or another group of groups: ERPNext refuses a customer in such a group, so the shop sign-up and the cart would fail."""
+	if frappe.db.exists("Customer Group", {"name": "Individual", "is_group": 0}):
 		return "Individual"
-	return root_of("Customer Group") or frappe.db.get_value("Customer Group", {"is_group": 0}, "name")
+	return frappe.db.get_value("Customer Group", {"is_group": 0}, "name", order_by="lft asc")
 
 
 def enable_shop() -> dict:
