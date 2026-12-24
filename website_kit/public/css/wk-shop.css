@@ -184,6 +184,20 @@ body.wk-shop {
 	.wk-shop .product-price .formatted-price { display: inline-block; }
 }
 
+/* The "Add to Cart" button of a product page on a wider screen: Webshop gives it 30 or 40 percent of the row (`.w-30-40`) and does not wrap
+ * its label, so a longer label ("Додати до пропозиції" of a site that takes quotations) was cut off at its end. The button is never
+ * narrower than its label; a label that fits keeps the width it had. */
+@media (min-width: 576px) {
+	.wk-shop .product-container .item-cart .btn-add-to-cart { min-inline-size: max-content; }
+}
+
+/* Icons on a primary button on Frappe 16: its icons (the list toggle of the catalogue, the bag of the "Add to Cart" button) take the
+ * colour of their lines from the icon itself, and Frappe's website sheet gives every icon the colour of muted text, which is about the
+ * colour of the button, so the selected list toggle looked empty and the bag was invisible. They take the colour of the button's text.
+ * Frappe 15's versions of these icons colour their lines themselves (or have none), so this rule changes nothing there. */
+.wk-shop .btn-primary use[href="#icon-list"],
+.wk-shop .btn-primary use[href="#icon-assets"] { stroke: currentColor; }
+
 /* The rental box of a product page on a phone (the markup is written by the booking app into the product description). Webshop's
  * `.product-container .product-details { max-width: 90% !important }` below 790px leaves the box and the price tiles about 32 px
  * narrower than the card, with an uneven right padding, and the date field (a column of 77 px beside the time select) showed only
