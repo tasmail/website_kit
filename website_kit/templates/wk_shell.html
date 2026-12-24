@@ -1,0 +1,23 @@
+{#- A page of Frappe that Frappe 16 renders without the site's navbar or footer (`website_kit.stockpage.SHELL_PAGES`), with both blocks
+    given back: the same calls as Frappe's templates/base.html. `wk_shell_page` is the page's own template. -#}
+{% extends wk_shell_page %}
+
+{%- block navbar -%}
+	{{ web_block(
+		navbar_template or 'Standard Navbar',
+		values=dict(_context_dict, **(navbar_template_values or {})),
+		add_container=0,
+		add_top_padding=0,
+		add_bottom_padding=0,
+	) }}
+{%- endblock -%}
+
+{%- block footer -%}
+	{{ web_block(
+		footer_template or 'Standard Footer',
+		values=dict(_context_dict, **(footer_template_values or {})),
+		add_container=0,
+		add_top_padding=0,
+		add_bottom_padding=0
+	) }}
+{%- endblock -%}
