@@ -10,10 +10,8 @@ Public website,Публічний сайт
 Search engines,Пошукові системи
 Allow search engines,Дозволити пошукові системи
 "Off: the site asks search engines such as Google not to list any of its pages, so it does not appear in search results. On: search engines may list the public pages.","Вимкнено: сайт просить пошукові системи, як-от Google, не показувати жодної його сторінки, тож його немає в результатах пошуку. Увімкнено: пошукові системи можуть показувати публічні сторінки."
-Advanced,Додатково
 Colour and style overrides,Зміни кольорів і стилю
 "For advanced users. The values that differ from the chosen theme, written as text; the Custom theme editor fills them in for you. Example: {""tokens"": {""color-primary"": ""#1d4ed8""}, ""variants"": {""card"": ""raised""}}.","Для досвідчених користувачів. Значення, що відрізняються від вибраної теми, записані текстом; редактор власної теми заповнює їх за вас. Приклад: {""tokens"": {""color-primary"": ""#1d4ed8""}, ""variants"": {""card"": ""raised""}}."
-Custom CSS,Власний CSS
 Applied Website Kit version,Застосована версія Website Kit
 Theme version code,Код версії теми
 Theme style sheet,Таблиця стилів теми
@@ -38,9 +36,7 @@ At most {0} KB.,Не більше {0} КБ.
 Base text size,Базовий розмір тексту
 Body font,Шрифт тексту
 Borders,Рамки,Website Kit theme
-Button,Кнопка
 Buttons,Кнопки
-Cards,Картки
 Cards and bands,Картки та смуги
 Check the CSS,Перевірити CSS
 "For web designers. Your rules are checked as you type and again when you save. They apply to the public pages of the site only, on top of the chosen theme.","Для веб-дизайнерів. Ваші правила перевіряються під час набору і ще раз під час збереження. Вони діють лише на публічних сторінках сайту, поверх вибраної теми."
@@ -61,18 +57,15 @@ Custom theme starts from,Власна тема походить від
 Dark band,Темна смуга
 Density,Щільність
 Discard the draft,Відкинути чернетку
-Draft,Чернетка
 Draft file,Файл чернетки
 Draft saved,Чернетку збережено
 "Drop your own colours, sizes and Custom CSS and save? They stay in the versions.","Прибрати власні кольори, розміри та власний CSS і зберегти? Вони залишаться у версіях."
-Errors,Помилки
 Expected 'property: value'.,Очікується 'властивість: значення'.
 Expected '{' after the rule.,Після правила очікується '{'.
 Version code,Код версії
 Heading font,Шрифт заголовків
 Show Custom CSS again,Знову показати власний CSS
 Ledger,Облік,Website Kit theme
-Links,Посилання
 Live preview,Попередній перегляд
 Low contrast,Низький контраст
 Market,Ринок
@@ -85,25 +78,20 @@ Open the draft on the site,Відкрити чернетку на сайті
 Open the site with the draft,Відкрити сайт із чернеткою
 Page background,Тло сторінки
 Page parts,Частини сторінки
-Phone,Телефон
 Preview of the theme,Перегляд теми
 Preview width,Ширина перегляду
 Primary (buttons),Основний (кнопки)
-Reason,Причина
 Remove the Custom CSS and save? The old CSS stays in the versions.,Прибрати власний CSS і зберегти? Старий CSS залишиться у версіях.
 Reset Custom CSS,Скинути власний CSS
 Reset to the ready-made theme,Скинути до готової теми
-Restore,Відновити
 Restore a version,Відновити версію
 Restored a version,Відновлено версію
 "Retail, shops and food: warm off-white, one warm accent, Lora headings with Source Sans 3, raised cards, pill buttons.","Роздріб, магазини та їжа: теплий білий, один теплий акцент, заголовки Lora з Source Sans 3, піднесені картки, круглі кнопки."
 Rules are nested deeper than {0} levels.,Правила вкладені глибше ніж на {0} рівні.
 Style sheet without Custom CSS,Таблиця стилів без власного CSS
 Save as draft,Зберегти як чернетку
-Saved,Збережено
 Saved at,Збережено о
 Saved by,Хто зберіг
-Saved versions,Збережені версії
 Saving publishes this look to the site. Use Save as draft to see it on the real pages first.,"Збереження публікує цей вигляд на сайті. Щоб спершу побачити його на справжніх сторінках, скористайтеся «Зберегти як чернетку»."
 Secondary text,Другорядний текст
 "Services and general business: white, one blue accent, Inter, outlined cards.","Послуги та загальний бізнес: білий, один синій акцент, Inter, картки з рамкою."
@@ -111,7 +99,6 @@ Shape and space,Форма та відступи
 Start again from,Почати знову з
 "Start from any theme and change its colours, font, corners and spacing.","Почніть з будь-якої теми та змініть її кольори, шрифт, кути й відступи."
 "Technology and agencies: dark surfaces, light text, one bright accent, Manrope, dark header.","Технології та агенції: темні поверхні, світлий текст, один яскравий акцент, Manrope, темна шапка."
-Text,Текст
 Text on dark band,Текст на темній смузі
 Text on primary,Текст на основному кольорі
 The @font-face rule has no font-display; add font-display: swap.,У правилі @font-face немає font-display; додайте font-display: swap.
@@ -146,10 +133,8 @@ This hides a part of the page that the site needs ({0}).,"Це приховує 
 This version does not exist any more.,Цієї версії більше немає.
 Unexpected '{0}' in the selector.,Несподіване '{0}' у селекторі.
 Unexpected '{0}'.,Несподіване '{0}'.
-Version,Версія
 Versions,Версії
 View without Custom CSS,Переглянути без власного CSS
-Warnings,Попередження
 Website Kit Theme Version,Версія теми Website Kit
 "Your rules are added after the theme and apply to the public pages of the site only, never to the editing screens. You can adjust layout, colours, text and fonts. Pictures can come only from the files of this site. Rules aimed at the inner parts of the site's pages are not guaranteed: they may stop working after an update.","Ваші правила додаються після теми й діють лише на публічних сторінках сайту, ніколи на екранах редагування. Можна змінювати розмітку, кольори, текст і шрифти. Зображення можуть братися лише з файлів цього сайту. Правила, націлені на внутрішні частини сторінок сайту, не гарантовані: після оновлення вони можуть перестати працювати."
 For advanced readers,Для досвідчених читачів
@@ -168,13 +153,13 @@ expression() is not allowed.,expression() заборонений.
 flat,пласкі
 large,велике
 light,світла
+link,посилання
 link on background,посилання на тлі
 link on surface,посилання на поверхні
 medium,середнє
 muted text on background,другорядний текст на тлі
 muted text on surface,другорядний текст на поверхні
 needs,потрібно
-none,немає
 outlined,з рамкою
 pill,круглі
 primary on background,основний колір на тлі
@@ -189,20 +174,17 @@ text on inverse (dark header and footer),текст на темному (шап�
 text on surface,текст на поверхні
 tinted,тонована
 url() is not allowed in '{0}'.,url() заборонений у '{0}'.
-Services,Послуги
 Welcome,Ласкаво просимо
 What we do,Чим ми займаємося
 "A short text of the page, with a",Короткий текст сторінки з
 Secondary text.,Другорядний текст.
 Call to action,Закликати до дії
 Secondary,Другорядна,Website Kit theme
-Card,Картка
 Cards follow the card style.,Картки слідують стилю карток.
 Sale,Акція
 Your name,Ваше ім'я
 An error looks like this.,Так виглядає помилка.
 Delete all sample products?,Видалити всі зразкові товари?
-Done,Готово
 Enable shop,Увімкнути магазин
 Failed to set up the website,Не вдалося налаштувати вебсайт
 For a site that existed before the kit: copy the company name and contact data into the settings. Nothing is changed unless you press the button.,"Для сайту, що існував до набору: скопіювати назву компанії та контактні дані в налаштування. Нічого не змінюється, доки ви не натиснете кнопку."
@@ -221,14 +203,12 @@ The shop needs the ERPNext and Webshop apps on this site.,Для магазин�
 "There is no company yet. Finish the setup wizard, then enable the shop.","Компанії ще немає. Завершіть майстер налаштування, потім увімкніть магазин."
 There is no enabled selling price list in {0}.,Немає увімкненого прайс-листа продажу у валюті {0}.
 sample products,зразкові товари
-Shop,Магазин
 "Brackets, parentheses and functions are nested deeper than {0} levels.",Дужки та функції вкладені глибше ніж на {0} рівнів.
 "var() is not allowed in '{0}', because a variable could point to an address outside this site.","var() заборонений у '{0}', бо змінна може вказувати на адресу поза цим сайтом."
 Contact e-mail,Контактна пошта
 Shown on the Contact page and in the footer. Messages from the contact form are sent to this address. Use your own address: addresses at foss.ua are not accepted.,Показується на сторінці «Контакти» та в підвалі. Повідомлення з форми зв'язку надходять на цю адресу. Вкажіть власну адресу: адреси в домені foss.ua не приймаються.
 Contact phone,Контактний телефон
 Shown on the Contact page and in the footer.,Показується на сторінці «Контакти» та в підвалі.
-Address,Адреса
 "Shown on the Contact page and in the footer, one line per row.","Показується на сторінці «Контакти» та в підвалі, кожен рядок окремо."
 Data controller name,Назва володільця даних
 "The full name of the person or company that is responsible for the data collected on the site. It is shown on the Privacy page; until you enter it, the page shows a reminder in square brackets.","Повна назва особи чи компанії, що відповідає за дані, зібрані на сайті. Вона показується на сторінці конфіденційності; доки її не введено, сторінка показує нагадування у квадратних дужках."
@@ -273,47 +253,34 @@ Continue Selection,Продовжити вибір
 Continue Shopping,Продовжити покупки
 Coupons,Промокоди
 Customer Reviews,Відгуки покупців
-Discounts,Знижки
 Enter value betweeen {0} and {1},Введіть значення від {0} до {1}
 Explore,Дізнатися більше
 FREE,БЕЗКОШТОВНО
 Go to Cart,Перейти до кошика
 Go to Quote,Перейти до пропозиції
 Headline,Заголовок
-In stock,В наявності
-Item Code,Код товару
 Items),товарів)
 More...,Ще...
 Net Total (,Сума без податків (
 No Reviews,Відгуків немає
 No products found,Товарів не знайдено
 No searches yet.,Пошуків ще не було.
-No values,Немає значень
 OFF,ЗНИЖКА
-Organization Name,Назва організації
-Out of stock,Немає в наявності
 Overall Rating,Загальна оцінка
 Past Orders,Попередні замовлення
 Past Quotes,Попередні пропозиції
 Pay Remaining,Сплатити залишок
-Phone Number,Номер телефону
 Payment Summary,Підсумок оплати
 Place Order,Оформити замовлення
 Please enter a coupon code,Введіть промокод
 Please enter a valid coupon code,Введіть чинний промокод
 Prev,Назад
-Price,Ціна
 Product Details,Опис товару
-Qty,К-сть
-Quantity,Кількість
-Rate,Ціна
 Rate:,Ціна:
 Recent,Нещодавні
 Recommended,Рекомендовано
 Request for Quote,Запит на пропозицію
 Review Submitted,Відгук надіслано
-Savings,Економія
-Search Results,Результати пошуку
 Search for Products,Пошук товарів
 Search {0},Пошук: {0}
 See past orders,Попередні замовлення
@@ -321,7 +288,6 @@ See past quotations,Попередні пропозиції
 Select Variant,Оберіть варіант
 Select Variant for {0},Оберіть варіант для {0}
 Set Address,Вказати адресу
-Shipping Address,Адреса доставки
 Shop by Category,Товари за категоріями
 Something went wrong!,Щось пішло не так!
 Something went wrong. Please refresh or contact us.,Щось пішло не так. Оновіть сторінку або зв'яжіться з нами.
@@ -330,7 +296,6 @@ Subtotal,Проміжна сума
 Thank you for submitting your review,Дякуємо за ваш відгук
 Thank you for the review,Дякуємо за відгук
 Value must be between {0} and {1},Значення має бути від {0} до {1}
-Variant,Варіант
 Variant of,Варіант товару
 View More,Показати ще
 View all reviews,Усі відгуки
@@ -344,7 +309,6 @@ Your Review,Ваш відгук
 Your cart is Empty,Ваш кошик порожній
 Page Not Found,Сторінку не знайдено
 Cart,Кошик
-Orders,Замовлення
 Submitting Review ...,Надсилаємо відгук ...
 {0} item found.,Знайдено: {0}.
 {0} items found.,Знайдено: {0}.

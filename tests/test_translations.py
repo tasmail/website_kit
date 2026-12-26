@@ -93,7 +93,7 @@ def test_no_dead_rows():
 
 
 def test_every_stock_page_string_has_a_translation():
-	assert sorted(sources_of_stock_pages() - set(UK)) == []
+	assert sorted(sources_of_stock_pages() - set(UK) - set(EXISTING)) == []
 
 
 def test_every_webshop_script_string_has_a_translation():
@@ -116,12 +116,10 @@ def test_the_extractor_finds_the_template_strings():
 
 def test_no_row_overrides_an_existing_translation_site_wide():
 	"""The kit's uk.csv is merged last, so a row without a context replaces Frappe's or ERPNext's translation of the same source on
-	the whole site, the Desk included ("Item" is "Номенклатура" in ERPNext). A kit-only wording needs a context (third column)."""
+	the whole site, the Desk included ("Item" is "Номенклатура" in ERPNext). A kit-only wording needs a context (third column);
+	a row that repeats the standard value is not needed either: the kit only fills gaps."""
 	rows = [row for row in ROWS if len(row) < 3 or not row[2]]
-	overrides = [
-		(row[0], row[1], EXISTING[row[0]]) for row in rows if row[0] in EXISTING and EXISTING[row[0]] != row[1]
-	]
-	assert overrides == []
+	assert sorted((row[0], row[1], EXISTING[row[0]]) for row in rows if row[0] in EXISTING) == []
 
 
 def test_context_rows_are_the_kits_own_wordings_only():

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.16
+
+- The kit's Ukrainian translations only fill gaps: a translation applies to the whole site, so the kit no longer replaces the
+  standard Frappe or ERPNext wording. "Item Code" and "Qty" on the shop pages now read "Код номенклатури" and "Кількість" (ERPNext's
+  words) instead of "Код товару" and "К-сть"; 35 rows that repeated the standard value are removed. The snapshot of the standard
+  translations the tests compare with is taken from Frappe and ERPNext 16.
+
 ## 0.3.15
 
 - Frappe 16: the heading of the shopping cart and of the booking page has the same space under the header as on Frappe 15 again.
